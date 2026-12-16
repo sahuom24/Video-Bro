@@ -12,6 +12,7 @@ using Screenbox.Core.Coordinators;
 using Screenbox.Core.Enums;
 using Screenbox.Core.Helpers;
 using Screenbox.Core.Messages;
+using Screenbox.Core.Models.Subtitles;
 using Screenbox.Core.Services;
 using Windows.Devices.Enumeration;
 using Windows.Storage;
@@ -51,6 +52,34 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
     public IReadOnlyList<int> PlayerControlsHideDelayOptions { get; } = new[] { 1, 2, 3, 4, 5 };
 
     public IReadOnlyList<PlaybackActionKind> GestureOptions { get; } = Enum.GetValues<PlaybackActionKind>();
+
+    public IReadOnlyList<SubtitleLanguageOption> OnlineSubtitleLanguageOptions => SubtitleLanguageHelper.CommonLanguages;
+
+    public int SubtitleTextSizeIndex
+    {
+        get => SubtitleAppearanceHelper.ToTextSizeIndex(PlaybackSettings.SubtitleTextSize);
+        set
+        {
+            SubtitleTextSizeOption option = SubtitleAppearanceHelper.FromTextSizeIndex(value);
+            if (PlaybackSettings.SubtitleTextSize == option) return;
+            PlaybackSettings.SubtitleTextSize = option;
+            OnPropertyChanged();
+            Messenger.Send(new ApplySubtitleStylingMessage());
+        }
+    }
+
+    public int SubtitleStyleIndex
+    {
+        get => SubtitleAppearanceHelper.ToStyleIndex(PlaybackSettings.SubtitleStyle);
+        set
+        {
+            SubtitleStyleOption option = SubtitleAppearanceHelper.FromStyleIndex(value);
+            if (PlaybackSettings.SubtitleStyle == option) return;
+            PlaybackSettings.SubtitleStyle = option;
+            OnPropertyChanged();
+            Messenger.Send(new ApplySubtitleStylingMessage());
+        }
+    }
 
     private static readonly int[] _volumeOptions = [100, 125, 150, 200];
 

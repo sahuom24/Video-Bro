@@ -661,6 +661,85 @@
                     </ctc:SettingsExpander.Items>
                 </ctc:SettingsExpander>
 
+                <!--  Online subtitles & styling  -->
+                <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="{x:Bind strings:Resources.SettingsOnlineSubtitlesHeader}" />
+
+                <ctc:SettingsCard
+                    Margin="{StaticResource SettingsCardMargin}"
+                    Description="{x:Bind strings:Resources.SettingsPreferredSubtitleLanguageDesc}"
+                    Header="{x:Bind strings:Resources.SettingsPreferredSubtitleLanguage}"
+                    HeaderIcon="{ui:FontIcon Glyph=&#xED1F;}">
+                    <ComboBox
+                        MinWidth="160"
+                        DisplayMemberPath="DisplayName"
+                        ItemsSource="{x:Bind ViewModel.OnlineSubtitleLanguageOptions}"
+                        SelectedValue="{x:Bind ViewModel.PlaybackSettings.PreferredOnlineSubtitleLanguage, Mode=TwoWay}"
+                        SelectedValuePath="Code" />
+                </ctc:SettingsCard>
+
+                <ctc:SettingsExpander
+                    Margin="{StaticResource SettingsCardMargin}"
+                    Description="{x:Bind strings:Resources.SettingsSubtitleAppearanceDesc}"
+                    Header="{x:Bind strings:Resources.SettingsSubtitleAppearanceCard}"
+                    HeaderIcon="{ui:FontIcon Glyph=&#xE8D2;}">
+                    <ctc:SettingsExpander.Items>
+                        <ctc:SettingsCard Header="{x:Bind strings:Resources.SubtitleSizeLabel}">
+                            <ComboBox
+                                MinWidth="160"
+                                SelectedIndex="{x:Bind ViewModel.SubtitleTextSizeIndex, Mode=TwoWay}">
+                                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleSizeSmall}" />
+                                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleSizeNormal}" />
+                                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleSizeLarge}" />
+                                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleSizeExtraLarge}" />
+                            </ComboBox>
+                        </ctc:SettingsCard>
+                        <ctc:SettingsCard Header="{x:Bind strings:Resources.SubtitleStyleLabel}">
+                            <ComboBox
+                                MinWidth="160"
+                                SelectedIndex="{x:Bind ViewModel.SubtitleStyleIndex, Mode=TwoWay}">
+                                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleStyleDefault}" />
+                                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleStyleYellow}" />
+                                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleStyleBoxed}" />
+                                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleStyleYellowBoxed}" />
+                            </ComboBox>
+                        </ctc:SettingsCard>
+                    </ctc:SettingsExpander.Items>
+                </ctc:SettingsExpander>
+
+                <ctc:SettingsExpander
+                    Margin="{StaticResource SettingsCardMargin}"
+                    Description="{x:Bind strings:Resources.SettingsOpenSubtitlesCredentialsDesc}"
+                    Header="{x:Bind strings:Resources.SettingsOpenSubtitlesCredentialsCard}"
+                    HeaderIcon="{ui:FontIcon Glyph=&#xE8D7;}">
+                    <ctc:SettingsExpander.Items>
+                        <ctc:SettingsCard Header="{x:Bind strings:Resources.SettingsOpenSubtitlesApiKeyLabel}">
+                            <TextBox
+                                MinWidth="240"
+                                IsSpellCheckEnabled="False"
+                                PlaceholderText="Optional REST API key"
+                                Text="{x:Bind ViewModel.PlaybackSettings.OpenSubtitlesApiKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </ctc:SettingsCard>
+                        <ctc:SettingsCard Header="{x:Bind strings:Resources.SettingsOpenSubtitlesUsernameLabel}">
+                            <TextBox
+                                MinWidth="240"
+                                IsSpellCheckEnabled="False"
+                                Text="{x:Bind ViewModel.PlaybackSettings.OpenSubtitlesUsername, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </ctc:SettingsCard>
+                        <ctc:SettingsCard Header="{x:Bind strings:Resources.SettingsOpenSubtitlesPasswordLabel}">
+                            <PasswordBox
+                                MinWidth="240"
+                                Password="{x:Bind ViewModel.PlaybackSettings.OpenSubtitlesPassword, Mode=TwoWay}" />
+                        </ctc:SettingsCard>
+                        <ctc:SettingsCard Header="{x:Bind strings:Resources.SettingsSubDlApiKeyLabel}">
+                            <TextBox
+                                MinWidth="240"
+                                IsSpellCheckEnabled="False"
+                                PlaceholderText="Optional API key"
+                                Text="{x:Bind ViewModel.PlaybackSettings.SubDlApiKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </ctc:SettingsCard>
+                    </ctc:SettingsExpander.Items>
+                </ctc:SettingsExpander>
+
                 <!--  Privacy  -->
                 <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="{x:Bind strings:Resources.SettingsCategoryPrivacy}" />
 
@@ -724,7 +803,7 @@
 
                 <ctc:SettingsExpander
                     Margin="{StaticResource SettingsCardMargin}"
-                    Description="Made with ❤️ by Tung Huynh"
+                    Description="Built on Screenbox (GPLv3) by Tung Huynh"
                     Header="{x:Bind strings:ManifestResources.FriendlyAppDisplayName}"
                     HeaderIcon="{ui:BitmapIcon Source=ms-appx:///Assets/StoreLogo.png}">
                     <TextBlock
@@ -734,10 +813,10 @@
                     <ctc:SettingsExpander.Items>
                         <ctc:SettingsCard HorizontalContentAlignment="Left" ContentAlignment="Vertical">
                             <StackPanel Margin="{StaticResource HyperlinkButtonInlineMargin}" Orientation="Vertical">
+                                <HyperlinkButton Content="{x:Bind strings:Resources.HyperlinkSourceCode}" NavigateUri="https://github.com/sahuom24/Video-Bro" />
+                                <HyperlinkButton Content="{x:Bind strings:Resources.License}" NavigateUri="https://github.com/sahuom24/Video-Bro/blob/main/LICENSE" />
+                                <HyperlinkButton Content="{x:Bind strings:Resources.ThirdPartyNotices}" NavigateUri="https://github.com/sahuom24/Video-Bro/blob/main/NOTICE.md" />
                                 <HyperlinkButton Content="{x:Bind strings:Resources.PrivacyPolicy}" NavigateUri="https://github.com/huynhsontung/Screenbox/blob/main/PRIVACY.md" />
-                                <HyperlinkButton Content="{x:Bind strings:Resources.License}" NavigateUri="https://github.com/huynhsontung/Screenbox/blob/main/LICENSE" />
-                                <HyperlinkButton Content="{x:Bind strings:Resources.ThirdPartyNotices}" NavigateUri="https://github.com/huynhsontung/Screenbox/blob/main/NOTICE.md" />
-                                <HyperlinkButton Content="{x:Bind strings:Resources.HyperlinkSourceCode}" NavigateUri="https://github.com/huynhsontung/Screenbox" />
                             </StackPanel>
                         </ctc:SettingsCard>
                     </ctc:SettingsExpander.Items>

@@ -3,14 +3,18 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using CommunityToolkit.WinUI;
 using Screenbox.Core.Enums;
 using Screenbox.Core.Helpers;
 using Screenbox.Core.ViewModels;
+using Screenbox.Dialogs;
 using Windows.System;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Automation.Peers;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Controls.Primitives;
 using Windows.UI.Xaml.Input;
 
 // The User Control item template is documented at https://go.microsoft.com/fwlink/?LinkId=234236
@@ -19,9 +23,12 @@ namespace Screenbox.Controls;
 
 public sealed partial class CompositeTrackPicker : UserControl
 {
-    public const double TimingOffsetMax = 3000d;
-    public const double TimingOffsetMin = -3000d;
+    public const double TimingOffsetMax = 10000d;
+    public const double TimingOffsetMin = -10000d;
     public const double TimingOffsetStep = 50d;
+    private const double QuickTimingOffsetStep = 500d;
+
+    private bool _isOpeningDownloader;
 
     /// <summary>
     /// View-level subtitle track list that prepends a localized "Disable" entry to
@@ -78,6 +85,47 @@ public sealed partial class CompositeTrackPicker : UserControl
         }
     }
 
+    private async void DownloadSubtitlesListViewFooterItem_OnTapped(object sender, TappedRoutedEventArgs e)
+    {
+        e.Handled = true;
+        await OpenSubtitleDownloaderAsync();
+    }
+
+    private async void DownloadSubtitlesListViewFooterItem_OnKeyUp(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key is not (VirtualKey.Enter or VirtualKey.Space or VirtualKey.GamepadA))
+            return;
+
+        e.Handled = true;
+        await OpenSubtitleDownloaderAsync();
+    }
+
+    private async Task OpenSubtitleDownloaderAsync()
+    {
+        if (_isOpeningDownloader)
+            return;
+
+        _isOpeningDownloader = true;
+        try
+        {
+            if (this.FindAscendant<Popup>() is { } popup)
+            {
+                popup.IsOpen = false;
+            }
+
+            var dialog = new SubtitleDownloaderDialog();
+            await dialog.ShowAsync();
+            if (dialog.SubtitleApplied)
+            {
+                ViewModel.RefreshSubtitleTracks();
+            }
+        }
+        finally
+        {
+            _isOpeningDownloader = false;
+        }
+    }
+
     private void AddSubtitleListViewFooterItem_OnTapped(object sender, TappedRoutedEventArgs e)
     {
         ViewModel.AddSubtitleCommand.Execute(null);
@@ -111,6 +159,30 @@ public sealed partial class CompositeTrackPicker : UserControl
     private void IncreaseSubtitleTimingOffsetButton_OnClick(object sender, RoutedEventArgs e)
     {
         AdjustTimingOffset(isAudio: false, delta: TimingOffsetStep, notificationSource: IncreaseSubtitleTimingOffsetButton);
+    }
+
+    private void QuickSubtitleSyncBackButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        AdjustTimingOffset(isAudio: false, delta: -QuickTimingOffsetStep, notificationSource: QuickSubtitleSyncBackButton);
+    }
+
+    private void QuickSubtitleSyncForwardButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        AdjustTimingOffset(isAudio: false, delta: QuickTimingOffsetStep, notificationSource: QuickSubtitleSyncForwardButton);
+    }
+
+    private void QuickSubtitleSyncResetButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        PlaybackSession.SubtitleTimingOffset = 0d;
+
+        var peer = FrameworkElementAutomationPeer.FromElement(QuickSubtitleSyncResetButton)
+            ?? FrameworkElementAutomationPeer.CreatePeerForElement(QuickSubtitleSyncResetButton);
+
+        peer.RaiseNotificationEvent(
+            AutomationNotificationKind.ActionCompleted,
+            AutomationNotificationProcessing.CurrentThenMostRecent,
+            $"{Strings.Resources.TimingOffset}: 0 ms",
+            "SubtitleTimingOffsetResetNotification");
     }
 
     /// <summary>Formats a track's display name, falling back to "Track N" when the label is empty.</summary>

@@ -690,6 +690,46 @@ public sealed partial class PlayerPageViewModel : ObservableRecipient,
         Messenger.Send(new PlayerOsdUpdateMessage(PlaybackCommandKind.Scale, value: scale.Value).ShowMessage());
     }
 
+    private int _aspectRatioCycleIndex;
+
+    public void HandleSubtitleDelayKey(VirtualKey key, VirtualKeyModifiers modifiers)
+    {
+        if (MediaPlayer?.PlaybackItem is null || PlayerVisibility != PlayerVisibilityState.Visible)
+            return;
+
+        double newDelayMs;
+        switch (key)
+        {
+            case VirtualKey.G when modifiers == VirtualKeyModifiers.None:
+                newDelayMs = Messenger.Send(new ChangeSubtitleDelayRequestMessage(-500.0, isOffset: true));
+                break;
+            case VirtualKey.H when modifiers == VirtualKeyModifiers.None:
+                newDelayMs = Messenger.Send(new ChangeSubtitleDelayRequestMessage(500.0, isOffset: true));
+                break;
+            case VirtualKey.G when modifiers == VirtualKeyModifiers.Shift:
+                newDelayMs = Messenger.Send(new ChangeSubtitleDelayRequestMessage(0.0, isOffset: false));
+                break;
+            default:
+                return;
+        }
+
+        Messenger.Send(new PlayerOsdUpdateMessage(PlaybackCommandKind.SubtitleDelay, value: newDelayMs).ShowMessage());
+    }
+
+    public void HandleCycleAspectRatioKey()
+    {
+        if (MediaPlayer?.PlaybackItem is null || PlayerVisibility != PlayerVisibilityState.Visible)
+            return;
+
+        _aspectRatioCycleIndex = (_aspectRatioCycleIndex + 1) % AspectRatioHelper.CyclePresets.Count;
+        string preset = AspectRatioHelper.CyclePresets[_aspectRatioCycleIndex];
+        if (!AspectRatioHelper.TryParse(preset, out Size size))
+            return;
+
+        Messenger.Send(new ChangeAspectRatioMessage(size));
+        Messenger.Send(new PlayerOsdUpdateMessage(PlaybackCommandKind.AspectRatio, value: preset).ShowMessage());
+    }
+
     public void OnFileLaunched()
     {
         if (_playerSettings.AutoResize == PlayerAutoResizeOption.OnLaunch)

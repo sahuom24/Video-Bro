@@ -6,11 +6,14 @@ using CommunityToolkit.WinUI;
 using Screenbox.Core;
 using Screenbox.Core.ViewModels;
 using Windows.Foundation;
+using Windows.Media.Core;
 using Windows.System;
 using Windows.UI.Input;
+using Windows.UI.Text;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
 using Windows.UI.Xaml.Controls.Primitives;
+using Windows.UI.Xaml.Documents;
 using Windows.UI.Xaml.Input;
 
 // The User Control item template is documented at https://go.microsoft.com/fwlink/?LinkId=234236
@@ -44,7 +47,13 @@ public sealed partial class SeekBar : UserControl
         RegisterSeekBarPointerHandlers();
         DispatcherQueue dispatcherQueue = DispatcherQueue.GetForCurrentThread();
         _previewToolTipTimer = dispatcherQueue.CreateTimer();
-        _previewToolTip = new ToolTip { Padding = new Thickness(8, 3, 8, 5), FontSize = 15, VerticalOffset = 13 };
+        _previewToolTip = new ToolTip
+        {
+            Padding = new Thickness(10, 5, 10, 6),
+            FontSize = 13.5,
+            VerticalOffset = 14,
+            CornerRadius = new CornerRadius(6)
+        };
 
         ViewModel.PropertyChanged += ViewModelOnPropertyChanged;
     }
@@ -80,7 +89,10 @@ public sealed partial class SeekBar : UserControl
         PointerPoint pointerPoint = e.GetCurrentPoint(SeekBarSlider);
         UpdatePreviewTime(pointerPoint);
         double halfWidth = SeekBarSlider.ActualWidth / 2;
-        _previewToolTip.Translation = new Vector3((float)(-halfWidth + pointerPoint.Position.X), 0, 0);
+        double desiredOffset = -halfWidth + pointerPoint.Position.X;
+        double maxOffset = Math.Max(0, halfWidth - 28);
+        double clampedOffset = Math.Clamp(desiredOffset, -maxOffset, maxOffset);
+        _previewToolTip.Translation = new Vector3((float)clampedOffset, 0, 0);
         if (!ViewModel.ShouldShowPreview || !_previewToolTip.IsOpen) return;
         _previewToolTipTimer.Stop();
         _previewToolTip.IsOpen = true;
@@ -160,6 +172,36 @@ public sealed partial class SeekBar : UserControl
 
         double normalizedPosition = (pointerOffset + thumbOffset) / SeekBarSlider.ActualWidth;
         ViewModel.UpdatePreviewTime(normalizedPosition);
-        _previewToolTip.Content = Humanizer.ToDuration(ViewModel.PreviewTime);
+        string formattedDuration = Humanizer.ToDuration(ViewModel.PreviewTime);
+        string? chapterTitle = FindChapterTitleAt(TimeSpan.FromMilliseconds(ViewModel.PreviewTime));
+
+        var contentText = new TextBlock
+        {
+            FontWeight = FontWeights.SemiBold,
+            Text = string.IsNullOrWhiteSpace(chapterTitle)
+                ? formattedDuration
+                : $"{formattedDuration} • {chapterTitle}"
+        };
+        Typography.SetNumeralAlignment(contentText, FontNumeralAlignment.Tabular);
+        _previewToolTip.Content = contentText;
+    }
+
+    private string? FindChapterTitleAt(TimeSpan position)
+    {
+        if (ViewModel.Chapters.Count == 0)
+        {
+            return null;
+        }
+
+        ChapterCue? matched = null;
+        foreach (ChapterCue chapter in ViewModel.Chapters)
+        {
+            if (chapter.StartTime <= position)
+            {
+                matched = chapter;
+            }
+        }
+
+        return matched is { Title.Length: > 0 } ? matched.Title : null;
     }
 }

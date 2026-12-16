@@ -31,7 +31,7 @@
         </DataTemplate>
     </UserControl.Resources>
 
-    <Grid Width="224">
+    <Grid Width="256">
         <!--#region Composite-->
         <StackPanel x:Name="CompositePanel" Orientation="Vertical">
             <!--  Video tracks  -->
@@ -141,10 +141,16 @@
                     </Grid>
                 </ListView.Header>
                 <ListView.Footer>
-                    <ListViewItem
-                        Content="{x:Bind strings:Resources.AddSubtitle}"
-                        KeyUp="AddSubtitleListViewFooterItem_OnKeyUp"
-                        Tapped="AddSubtitleListViewFooterItem_OnTapped" />
+                    <StackPanel Orientation="Vertical">
+                        <ListViewItem
+                            Content="{x:Bind strings:Resources.DownloadSubtitles}"
+                            KeyUp="DownloadSubtitlesListViewFooterItem_OnKeyUp"
+                            Tapped="DownloadSubtitlesListViewFooterItem_OnTapped" />
+                        <ListViewItem
+                            Content="{x:Bind strings:Resources.AddSubtitle}"
+                            KeyUp="AddSubtitleListViewFooterItem_OnKeyUp"
+                            Tapped="AddSubtitleListViewFooterItem_OnTapped" />
+                    </StackPanel>
                 </ListView.Footer>
             </ListView>
         </StackPanel>
@@ -156,6 +162,7 @@
             AutomationProperties.Name="{x:Bind strings:Resources.AudioOptions}"
             Visibility="Collapsed">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -256,9 +263,15 @@
 
             <TextBlock
                 Grid.Row="3"
-                Margin="12,8,12,11"
+                Margin="12,8,12,8"
                 HorizontalAlignment="Center"
                 Typography.NumeralAlignment="Tabular"><Run Text="{x:Bind PlaybackSession.AudioTimingOffset, Mode=OneWay}" /> <Run Text="ms" /></TextBlock>
+
+            <CheckBox
+                Grid.Row="4"
+                Margin="12,4,12,12"
+                Content="{x:Bind strings:Resources.AudioBoost200Toggle}"
+                IsChecked="{x:Bind ViewModel.IsAudioBoostEnabled, Mode=TwoWay}" />
         </Grid>
         <!--#endregion-->
 
@@ -268,6 +281,9 @@
             AutomationProperties.Name="{x:Bind strings:Resources.SubtitleOptions}"
             Visibility="Collapsed">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -368,9 +384,64 @@
 
             <TextBlock
                 Grid.Row="3"
-                Margin="12,8,12,11"
+                Margin="12,8,12,6"
                 HorizontalAlignment="Center"
                 Typography.NumeralAlignment="Tabular"><Run Text="{x:Bind PlaybackSession.SubtitleTimingOffset, Mode=OneWay}" /> <Run Text="ms" /></TextBlock>
+
+            <!--  Quick subtitle sync buttons  -->
+            <Grid
+                Grid.Row="4"
+                Margin="12,0,12,12"
+                ColumnSpacing="6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button
+                    x:Name="QuickSubtitleSyncBackButton"
+                    Grid.Column="0"
+                    HorizontalAlignment="Stretch"
+                    Click="QuickSubtitleSyncBackButton_OnClick"
+                    Content="{x:Bind strings:Resources.SubtitleSyncMinus500}" />
+                <Button
+                    x:Name="QuickSubtitleSyncResetButton"
+                    Grid.Column="1"
+                    Click="QuickSubtitleSyncResetButton_OnClick"
+                    Content="{x:Bind strings:Resources.SubtitleSyncReset}" />
+                <Button
+                    x:Name="QuickSubtitleSyncForwardButton"
+                    Grid.Column="2"
+                    HorizontalAlignment="Stretch"
+                    Click="QuickSubtitleSyncForwardButton_OnClick"
+                    Content="{x:Bind strings:Resources.SubtitleSyncPlus500}" />
+            </Grid>
+
+            <!--  Subtitle text size  -->
+            <ComboBox
+                Grid.Row="5"
+                Margin="12,0,12,10"
+                HorizontalAlignment="Stretch"
+                Header="{x:Bind strings:Resources.SubtitleSizeLabel}"
+                SelectedIndex="{x:Bind ViewModel.SubtitleTextSizeIndex, Mode=TwoWay}">
+                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleSizeSmall}" />
+                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleSizeNormal}" />
+                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleSizeLarge}" />
+                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleSizeExtraLarge}" />
+            </ComboBox>
+
+            <!--  Subtitle appearance style  -->
+            <ComboBox
+                Grid.Row="6"
+                Margin="12,0,12,12"
+                HorizontalAlignment="Stretch"
+                Header="{x:Bind strings:Resources.SubtitleStyleLabel}"
+                SelectedIndex="{x:Bind ViewModel.SubtitleStyleIndex, Mode=TwoWay}">
+                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleStyleDefault}" />
+                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleStyleYellow}" />
+                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleStyleBoxed}" />
+                <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleStyleYellowBoxed}" />
+            </ComboBox>
         </Grid>
         <!--#endregion-->
 

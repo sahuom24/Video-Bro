@@ -185,6 +185,24 @@
             <KeyboardAccelerator Key="NumberPad9" Invoked="SeekToPercentageKeyboardAccelerator_OnInvoked" />
             <KeyboardAccelerator Key="Home" Invoked="SeekToPercentageKeyboardAccelerator_OnInvoked" />
             <KeyboardAccelerator Key="End" Invoked="SeekToPercentageKeyboardAccelerator_OnInvoked" />
+            <!--  Subtitle sync & aspect ratio cycle  -->
+            <KeyboardAccelerator
+                Key="G"
+                Invoked="SubtitleDelayKeyboardAccelerator_OnInvoked"
+                IsEnabled="{x:Bind ViewModel.IsPlayerVisibilityVisible, Mode=OneWay}" />
+            <KeyboardAccelerator
+                Key="H"
+                Invoked="SubtitleDelayKeyboardAccelerator_OnInvoked"
+                IsEnabled="{x:Bind ViewModel.IsPlayerVisibilityVisible, Mode=OneWay}" />
+            <KeyboardAccelerator
+                Key="G"
+                Invoked="SubtitleDelayKeyboardAccelerator_OnInvoked"
+                IsEnabled="{x:Bind ViewModel.IsPlayerVisibilityVisible, Mode=OneWay}"
+                Modifiers="Shift" />
+            <KeyboardAccelerator
+                Key="Z"
+                Invoked="CycleAspectRatioKeyboardAccelerator_OnInvoked"
+                IsEnabled="{x:Bind ViewModel.IsPlayerVisibilityVisible, Mode=OneWay}" />
             <!--  Escape key handling  -->
             <KeyboardAccelerator
                 Key="Escape"

@@ -530,6 +530,22 @@ public sealed partial class PlayerPage : Page
         args.Handled = true;
     }
 
+    [DynamicWindowsRuntimeCast(typeof(TextBox))]
+    private void SubtitleDelayKeyboardAccelerator_OnInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (FocusManager.GetFocusedElement() is TextBox) return;
+        ViewModel.HandleSubtitleDelayKey(args.KeyboardAccelerator.Key, args.KeyboardAccelerator.Modifiers);
+        args.Handled = true;
+    }
+
+    [DynamicWindowsRuntimeCast(typeof(TextBox))]
+    private void CycleAspectRatioKeyboardAccelerator_OnInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (FocusManager.GetFocusedElement() is TextBox) return;
+        ViewModel.HandleCycleAspectRatioKey();
+        args.Handled = true;
+    }
+
     private void VideoView_OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
     {
         PlayerControls.ViewModel.ToggleFullscreenCommand.Execute(null);
@@ -568,9 +584,19 @@ public sealed partial class PlayerPage : Page
             PlaybackCommandKind.Scale when value is double scale => Strings.Resources.ScaleStatus($"{scale * 100:0.##}%"),
             PlaybackCommandKind.Subtitle when value is string label => Strings.Resources.SubtitleStatus(label),
             PlaybackCommandKind.SubtitleOff => Strings.Resources.SubtitleStatus(Strings.Resources.None),
+            PlaybackCommandKind.SubtitleDelay when value is double delayMs => FormatSubtitleDelayStatus(delayMs),
             _ when value is string str => str,
             _ => string.Empty,
         };
+    }
+
+    private static string FormatSubtitleDelayStatus(double delayMs)
+    {
+        string sign = delayMs > 0 ? "+" : string.Empty;
+        string formatted = Math.Abs(delayMs) >= 1000
+            ? $"{sign}{(delayMs / 1000.0).ToString("0.##", CultureInfo.CurrentCulture)} s"
+            : $"{sign}{delayMs.ToString("0", CultureInfo.CurrentCulture)} ms";
+        return Strings.Resources.SubtitleDelayStatusMessage(formatted);
     }
 
     private HorizontalAlignment GetBadgeHorizontalAlignment(PlaybackCommandKind kind)

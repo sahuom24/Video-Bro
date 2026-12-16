@@ -354,23 +354,58 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!--  Play/Pause  -->
-            <Button
-                x:Name="PlayPauseButton"
-                Grid.Column="0"
-                Margin="0,0,4,0"
-                extensions:AcceleratorService.ToolTip="{x:Bind helpers:ItemLabelHelper.GetPlayPauseLabel(ViewModel.IsPlaying), Mode=OneWay}"
-                AccessKey="{x:Bind strings:KeyboardResources.PlayerPlayPauseKey}"
-                AutomationProperties.Name="{x:Bind helpers:ItemLabelHelper.GetPlayPauseLabel(ViewModel.IsPlaying), Mode=OneWay}"
-                Command="{x:Bind ViewModel.PlayPauseCommand}"
-                Style="{StaticResource PlayerButtonStyle}">
-                <FontIcon FontFamily="{StaticResource ScreenboxSymbolThemeFontFamily}" Glyph="{x:Bind converters:GlyphConverter.ToPlayPauseGlyph(ViewModel.IsPlaying), Mode=OneWay}" />
-                <Button.KeyboardAccelerators>
-                    <KeyboardAccelerator Key="P" Invoked="PlayPauseKeyboardAccelerator_OnInvoked" />
-                    <KeyboardAccelerator Key="K" Invoked="PlayPauseKeyboardAccelerator_OnInvoked" />
-                    <!--<KeyboardAccelerator Key="Space" Invoked="PlayPauseKeyboardAccelerator_OnInvoked" />-->
-                </Button.KeyboardAccelerators>
-            </Button>
+            <!--  Play/Pause + Compact Skip Back/Forward (-10s / +10s)  -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                <Button
+                    x:Name="PlayPauseButton"
+                    Margin="0,0,4,0"
+                    extensions:AcceleratorService.ToolTip="{x:Bind helpers:ItemLabelHelper.GetPlayPauseLabel(ViewModel.IsPlaying), Mode=OneWay}"
+                    AccessKey="{x:Bind strings:KeyboardResources.PlayerPlayPauseKey}"
+                    AutomationProperties.Name="{x:Bind helpers:ItemLabelHelper.GetPlayPauseLabel(ViewModel.IsPlaying), Mode=OneWay}"
+                    Command="{x:Bind ViewModel.PlayPauseCommand}"
+                    Style="{StaticResource PlayerButtonStyle}">
+                    <FontIcon FontFamily="{StaticResource ScreenboxSymbolThemeFontFamily}" Glyph="{x:Bind converters:GlyphConverter.ToPlayPauseGlyph(ViewModel.IsPlaying), Mode=OneWay}" />
+                    <Button.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="P" Invoked="PlayPauseKeyboardAccelerator_OnInvoked" />
+                        <KeyboardAccelerator Key="K" Invoked="PlayPauseKeyboardAccelerator_OnInvoked" />
+                        <!--<KeyboardAccelerator Key="Space" Invoked="PlayPauseKeyboardAccelerator_OnInvoked" />-->
+                    </Button.KeyboardAccelerators>
+                </Button>
+                <Button
+                    x:Name="CompactRewindButton"
+                    Margin="2,0,0,0"
+                    AutomationProperties.Name="{x:Bind strings:Resources.SkipBack10s}"
+                    Command="{x:Bind ViewModel.SeekRelativeCommand}"
+                    CommandParameter="-10"
+                    Style="{StaticResource SmallPlayerButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.SkipBack10s}"
+                    Visibility="Collapsed">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Text="-10"
+                        Typography.NumeralAlignment="Tabular" />
+                </Button>
+                <Button
+                    x:Name="CompactForwardButton"
+                    Margin="2,0,0,0"
+                    AutomationProperties.Name="{x:Bind strings:Resources.SkipForward10s}"
+                    Command="{x:Bind ViewModel.SeekRelativeCommand}"
+                    CommandParameter="10"
+                    Style="{StaticResource SmallPlayerButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.SkipForward10s}"
+                    Visibility="Collapsed">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Text="+10"
+                        Typography.NumeralAlignment="Tabular" />
+                </Button>
+            </StackPanel>
 
             <!--  Previous + Next  -->
             <Button
@@ -647,14 +682,11 @@
                         <Setter Target="VolumeButton.Visibility" Value="Visible" />
                         <Setter Target="VolumeControl.Visibility" Value="Collapsed" />
                         <Setter Target="AudioAndCaptionButton.Visibility" Value="Collapsed" />
-                        <Setter Target="CompactOverlayButton.Visibility" Value="Collapsed" />
                         <Setter Target="FullscreenButton.Visibility" Value="Collapsed" />
                         <Setter Target="ExtraOptionsSeparator.Visibility" Value="Visible" />
                         <Setter Target="FullscreenMenuItem.Visibility" Value="Visible" />
                         <Setter Target="FullscreenMenuItemKeyboardAccelerator.IsEnabled" Value="True" />
                         <Setter Target="FullscreenMenuItemFnKeyboardAccelerator.IsEnabled" Value="True" />
-                        <Setter Target="CompactOverlayMenuItem.Visibility" Value="Visible" />
-                        <Setter Target="CompactOverlayMenuItemKeyboardAccelerator.IsEnabled" Value="True" />
                     </VisualState.Setters>
                     <Storyboard>
                         <RepositionThemeAnimation FromHorizontalOffset="-100" TargetName="ShuffleButton" />
@@ -667,7 +699,7 @@
                         <StateTrigger IsActive="{x:Bind ViewModel.IsCompact, Mode=OneWay}" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="VolumeButton.Visibility" Value="Collapsed" />
+                        <Setter Target="VolumeButton.Visibility" Value="Visible" />
                         <Setter Target="VolumeControl.Visibility" Value="Collapsed" />
                         <Setter Target="AudioAndCaptionButton.Visibility" Value="Collapsed" />
                         <Setter Target="FullscreenButton.Visibility" Value="Collapsed" />
@@ -692,20 +724,23 @@
                     <VisualState.Setters>
                         <Setter Target="PlayPauseButton.Style" Value="{StaticResource SmallPlayerButtonStyle}" />
                         <Setter Target="PlayPauseButton.Margin" Value="4,0,0,0" />
-                        <Setter Target="PreviousButton.Style" Value="{StaticResource SmallPlayerButtonStyle}" />
-                        <Setter Target="NextButton.Style" Value="{StaticResource SmallPlayerButtonStyle}" />
+                        <Setter Target="CompactRewindButton.Visibility" Value="Visible" />
+                        <Setter Target="CompactForwardButton.Visibility" Value="Visible" />
+                        <Setter Target="PreviousButton.Visibility" Value="Collapsed" />
+                        <Setter Target="NextButton.Visibility" Value="Collapsed" />
                         <Setter Target="TimeDisplay.Margin" Value="4,0,0,0" />
                         <Setter Target="TimeDisplay.FontSize" Value="{StaticResource CaptionTextBlockFontSize}" />
                         <Setter Target="ChapterButton.Style" Value="{StaticResource SmallPlayerButtonStyle}" />
                         <Setter Target="ChapterButton.FontSize" Value="{StaticResource CaptionTextBlockFontSize}" />
+                        <Setter Target="VolumeButton.Style" Value="{StaticResource SmallPlayerButtonStyle}" />
                         <Setter Target="RepeatButton.Visibility" Value="Collapsed" />
                         <Setter Target="ShuffleButton.Visibility" Value="Collapsed" />
                         <Setter Target="CompactOverlayButton.Style" Value="{StaticResource SmallPlayerButtonStyle}" />
                         <Setter Target="CompactOverlayButtonIcon.Glyph" Value="{StaticResource MiniExpand2MirroredGlyph}" />
                         <Setter Target="MoreButton.Visibility" Value="Collapsed" />
                         <Setter Target="SeekBar.(Grid.Row)" Value="2" />
-                        <Setter Target="SeekBar.Margin" Value="0" />
-                        <Setter Target="SeekBar.ProgressOnly" Value="True" />
+                        <Setter Target="SeekBar.Margin" Value="8,2,8,2" />
+                        <Setter Target="SeekBar.ProgressOnly" Value="False" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="Mini">

@@ -1200,5 +1200,148 @@
   <data name="Dark" xml:space="preserve">
     <value>Dark</value>
   </data>
+  <data name="SkipBack10s" xml:space="preserve">
+    <value>Rewind 10 seconds</value>
+  </data>
+  <data name="SkipForward10s" xml:space="preserve">
+    <value>Forward 10 seconds</value>
+  </data>
+  <data name="SubtitleDelayStatusMessage" xml:space="preserve">
+    <value>Subtitle sync: {0}</value>
+    <comment>#Format[String delay]</comment>
+  </data>
+  <data name="DownloadSubtitles" xml:space="preserve">
+    <value>Download subtitles...</value>
+  </data>
+  <data name="SubtitleDownloaderTitle" xml:space="preserve">
+    <value>Download subtitles</value>
+  </data>
+  <data name="SubtitleSearchPlaceholder" xml:space="preserve">
+    <value>Movie or episode title</value>
+  </data>
+  <data name="SubtitleSearchTitleLabel" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="SubtitleSearchYearLabel" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="SubtitleSearchSeasonLabel" xml:space="preserve">
+    <value>Season</value>
+  </data>
+  <data name="SubtitleSearchEpisodeLabel" xml:space="preserve">
+    <value>Episode</value>
+  </data>
+  <data name="SubtitleSearchLanguageLabel" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="SubtitleSearchButton" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="SubtitleSearchingStatus" xml:space="preserve">
+    <value>Searching subtitle providers...</value>
+  </data>
+  <data name="SubtitleNoResultsStatus" xml:space="preserve">
+    <value>No matching subtitles found. Try editing the title or switching languages.</value>
+  </data>
+  <data name="SubtitleHashMatchBadge" xml:space="preserve">
+    <value>Hash match</value>
+  </data>
+  <data name="SubtitleHearingImpairedBadge" xml:space="preserve">
+    <value>SDH</value>
+  </data>
+  <data name="SubtitleDownloadAndUse" xml:space="preserve">
+    <value>Download &amp; Use</value>
+  </data>
+  <data name="SubtitleDownloadingButton" xml:space="preserve">
+    <value>Downloading...</value>
+  </data>
+  <data name="SubtitleHashDetectedLabel" xml:space="preserve">
+    <value>Hash: {0}</value>
+    <comment>#Format[String hash]</comment>
+  </data>
+  <data name="SubtitleHashUnavailableLabel" xml:space="preserve">
+    <value>File hash unavailable (using title search)</value>
+  </data>
+  <data name="SubtitleSyncMinus500" xml:space="preserve">
+    <value>-0.5s</value>
+  </data>
+  <data name="SubtitleSyncPlus500" xml:space="preserve">
+    <value>+0.5s</value>
+  </data>
+  <data name="SubtitleSyncReset" xml:space="preserve">
+    <value>Reset (0ms)</value>
+  </data>
+  <data name="SubtitleSizeLabel" xml:space="preserve">
+    <value>Subtitle size</value>
+  </data>
+  <data name="SubtitleSizeSmall" xml:space="preserve">
+    <value>Small</value>
+  </data>
+  <data name="SubtitleSizeNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="SubtitleSizeLarge" xml:space="preserve">
+    <value>Large</value>
+  </data>
+  <data name="SubtitleSizeExtraLarge" xml:space="preserve">
+    <value>Extra large</value>
+  </data>
+  <data name="SubtitleStyleLabel" xml:space="preserve">
+    <value>Subtitle style</value>
+  </data>
+  <data name="SubtitleStyleDefault" xml:space="preserve">
+    <value>White</value>
+  </data>
+  <data name="SubtitleStyleYellow" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
+  <data name="SubtitleStyleBoxed" xml:space="preserve">
+    <value>White on dark box</value>
+  </data>
+  <data name="SubtitleStyleYellowBoxed" xml:space="preserve">
+    <value>Yellow on dark box</value>
+  </data>
+  <data name="AudioBoost200Toggle" xml:space="preserve">
+    <value>Audio boost (up to 200%)</value>
+  </data>
+  <data name="SettingsOnlineSubtitlesHeader" xml:space="preserve">
+    <value>Online subtitles &amp; styling</value>
+  </data>
+  <data name="SettingsPreferredSubtitleLanguage" xml:space="preserve">
+    <value>Preferred download language</value>
+  </data>
+  <data name="SettingsPreferredSubtitleLanguageDesc" xml:space="preserve">
+    <value>Default language used when searching for online subtitles</value>
+  </data>
+  <data name="SettingsSubtitleAppearanceCard" xml:space="preserve">
+    <value>Subtitle appearance</value>
+  </data>
+  <data name="SettingsSubtitleAppearanceDesc" xml:space="preserve">
+    <value>Default text size and visual style for rendered subtitles</value>
+  </data>
+  <data name="SettingsOpenSubtitlesCredentialsCard" xml:space="preserve">
+    <value>OpenSubtitles &amp; SubDL keys (optional)</value>
+  </data>
+  <data name="SettingsOpenSubtitlesCredentialsDesc" xml:space="preserve">
+    <value>Built-in public providers work with zero setup. Add optional free API keys or OpenSubtitles credentials for higher limits.</value>
+  </data>
+  <data name="SettingsOpenSubtitlesApiKeyLabel" xml:space="preserve">
+    <value>OpenSubtitles API key</value>
+  </data>
+  <data name="SettingsOpenSubtitlesUsernameLabel" xml:space="preserve">
+    <value>Username (optional)</value>
+  </data>
+  <data name="SettingsOpenSubtitlesPasswordLabel" xml:space="preserve">
+    <value>Password (optional)</value>
+  </data>
+  <data name="SettingsSubDlApiKeyLabel" xml:space="preserve">
+    <value>SubDL API key (optional)</value>
+  </data>
+  <data name="SettingsAudioBoostCard" xml:space="preserve">
+    <value>Allow audio boost up to 200%</value>
+  </data>
+  <data name="SettingsAudioBoostDesc" xml:space="preserve">
+    <value>Let volume exceed 100% to make quiet videos easier to hear</value>
+  </data>
 </root>
 

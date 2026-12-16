@@ -1,87 +1,49 @@
-<p align="center">
-  <img width="128" align="center" src="Screenbox/Assets/StoreLogo.scale-400.png">
-</p>
-<h1 align="center">
-  Screenbox
-</h1>
-<p align="center">
-  The modern media player for Windows
-</p>
-<p align="center">
-  <a href='https://apps.microsoft.com/detail/9NTSNMSVCB5L?cid=storebadge&mode=mini'>
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://get.microsoft.com/images/en-us%20light.svg">
-      <source media="(prefers-color-scheme: light)" srcset="https://get.microsoft.com/images/en-us%20dark.svg">
-      <img alt="Store link" src="https://get.microsoft.com/images/en-us%20dark.svg" height="50px">
-    </picture>
-  </a>
-</p>
+# Video Bro
 
-Screenbox is a modern video player that cares about performance and ease of use on a wide range of device types. It features a beautiful, friendly user interface that is fast and lightweight. Screenbox is available on Windows 10 version 1903 and up, Windows 11, and Xbox consoles.
+> **100% free, zero-ads Windows PC & ARM64 video player** with YouTube-style clean UI, 1-click Pop-Up (PiP) mode, all-format LibVLC playback, and built-in online subtitle search, download, cache, and real-time sync.
 
-Screenbox is built on top of [LibVLCSharp](https://github.com/videolan/libvlcsharp) and the Universal Windows Platform (UWP).
+Built on the open-source [Screenbox](https://github.com/huynhsontung/Screenbox) media player by Tung Huynh under the **GNU General Public License v3.0 (GPLv3)**. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) for license and third-party notices.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="/assets/images/docs/PC-HeroHomePage-Dark.png?raw=true">
-  <source media="(prefers-color-scheme: light)" srcset="/assets/images/docs/PC-HeroHomePage-Light.png?raw=true">
-  <img alt="Screenshot of the Screenbox home page." src="/assets/images/docs/PC-HeroHomePage-Dark.png?raw=true" width="1248">
-</picture>
+## Key Features
 
-![Screenshot of the Screenbox video player](/assets/images/docs/PC-HeroPlayerPageVideo_Dark.png)
+- **In-App Online Subtitle Downloader**: Open **Audio & Captions → Download subtitles...** while watching any video without stopping playback.
+  - Computes the 64-bit OpenSubtitles media hash (`file size + first 64 KB + last 64 KB`) and parses movie/episode metadata (`Title`, `Year`, `Season`, `Episode`) into editable search fields.
+  - Works out of the box with no-account public providers (`OpenSubtitles Public`, `OpenSubtitles Direct` + IMDb ID lookup) plus optional user-configured `OpenSubtitles API` credentials and `SubDL API` key in **Settings**.
+  - Extracts `.srt`, `.vtt`, `.ass`, `.gz`, and `.zip` payloads, loads them immediately into LibVLC, and saves beside the video (with automatic UWP-sandbox fallback to `ApplicationData.Current.LocalFolder\SubtitlesCache` and auto-reload on reopen).
+- **Real-Time Subtitle Sync & Styling**: Quick **`-0.5s`**, **`+0.5s`**, and **`Reset (0ms)`** controls (`±10s` range), keyboard shortcuts (**`G`** `-0.5s`, **`H`** `+0.5s`, **`Shift+G`** `0ms`), and customizable subtitle size (`Small`, `Normal`, `Large`, `Extra large`) and appearance (`White`, `Yellow`, dark box presets).
+- **1-Click Pop-Up (PiP) Mini Window**: Prominent PiP button right beside Fullscreen (`Ctrl+M`) featuring compact hover controls (Play/Pause, `-10s` / `+10s`, interactive mini seekbar, volume/mute, Back to full window) while rendering subtitles cleanly inside the floating window.
+- **Smooth Seeking & Player Quality of Life**: Instant seekbar clicking/scrubbing with tabular hover timestamp + chapter tooltips, per-video auto-resume, quick speed presets (`0.5×`, `0.75×`, `1×`, `1.25×`, `1.5×`, `2×` + custom slider), audio boost up to `200%`, mouse-wheel volume (`Ctrl+Wheel` and seekbar scroll to seek), and aspect-ratio cycling (**`Z`**).
 
-Some notable features:
+## Shortcuts
 
-- Fluent design user interface
-- Gesture support for seeking and changing volume
-- Window resize hotkeys (number row `1`-`4`)
-- YouTube-inspired hotkey layout
-- Picture-in-picture mode
-- Save the video frame as an image
-- Chromecast support
-- Browse and play media over the network
+| Shortcut | Action |
+| :--- | :--- |
+| `Space` / `K` | Play / Pause |
+| `J` / `L` or `Left` / `Right` | Rewind / Forward |
+| `G` / `H` / `Shift+G` | Subtitle sync `-0.5s` / `+0.5s` / `Reset (0ms)` |
+| `Ctrl+M` | Toggle 1-click Pop-Up (PiP) mode |
+| `F` / `F11` | Toggle Fullscreen |
+| `Z` | Cycle Aspect Ratio / Crop (`Fit`, `Fill`, `16:9`, `21:9`, `4:3`) |
+| `Shift+<` / `Shift+>` | Decrease / Increase playback speed |
+| `Mouse Wheel` / `Ctrl+Wheel` | Volume / Seek playback |
 
-And many more on the way!
+## Building & Testing (`arm64` & `x64`)
 
-## Install
+Prerequisites:
+- Windows 10/11 SDK (`10.0.26100.0`)
+- Visual Studio 2026 (v18) / VS Build Tools 2026 with **Universal Windows Platform (UWP)** workload (`ARM64` & `x64` C++ build tools)
+- .NET 11 SDK
 
-The recommended way to install Screenbox is through the [Microsoft Store](https://www.microsoft.com/store/apps/9NTSNMSVCB5L). Installing through the store ensures the app stays up to date automatically. You don't need a Microsoft account to download apps from the store. The app can also be installed through winget using the following command.
+```powershell
+# Run Screenbox.Core unit tests
+dotnet run --project Screenbox.Core.Tests\Screenbox.Core.Tests.csproj -c Release
 
-```shell
-winget install screenbox -s winget
+# Build dual-architecture sideload MSIX bundle (arm64 + x64) with Visual Studio 2026 MSBuild
+MSBuild.exe Screenbox\Screenbox.csproj `
+  /p:Configuration=Release `
+  /p:Platform=arm64 `
+  /p:GenerateAppxPackageOnBuild=true `
+  /p:AppxBundle=Always `
+  /p:AppxBundlePlatforms="arm64|x64" `
+  /p:UapAppxPackageBuildMode=SideloadOnly
 ```
-
-## Contribute
-
-Feel free to open an issue if you want to report a bug, give feedback, or ask a question. PRs are very welcome!
-
-### For Contributors
-
-- 📖 **[Contributing Guide](CONTRIBUTING.md)** - Complete guide for new contributors
-- 🏗️ **[Project Structure](docs/PROJECT_STRUCTURE.md)** - Detailed codebase architecture overview
-
-### Quick Start for Developers
-
-1. **Prerequisites**: Visual Studio 2026 with UWP development workload
-2. **Clone**: `git clone https://github.com/huynhsontung/Screenbox.git`
-3. **Build**: Open `Screenbox.slnx` and build the solution (Ctrl+Shift+B)
-4. **Run**: Set platform to x64 and start debugging (F5)
-
-See the [Contributing Guide](CONTRIBUTING.md) for detailed setup instructions.
-
-## Translation
-
-[![Crowdin](https://badges.crowdin.net/screenbox/localized.svg)](https://crowdin.com/project/screenbox)
-
-Help translate the app to your language on [Crowdin](https://crowdin.com/project/screenbox)! Crowdin offers an intuitive UX for you to get started and is the recommended tool for localization. Translations are automatically synced to GitHub and published in the next minor update.
-
-You can also translate the app locally without Crowdin. The project source language is English, United States. All localizable source files are in the `Screenbox\Strings\en-US` directory. Localizable file types are `.resw` and `.md`.
-
-Make sure you have your translations in the appropriate folder under the `Screenbox\Strings` directory. We use a [IETF language tag](https://www.venea.net/web/culture_code) to name the folder that contains resources for that language (e.g. `fr-FR` for French (France), `es-ES` for Spanish (Spain)). Files in these folders are translated copies of the original resource files in `Screenbox\Strings\en-US`.
-
-A typical workflow for translating resources:
-
-1. Fork and clone this repo.
-1. Create a folder for your language under `Screenbox\Strings` if there isn't one already.
-1. Copy over any missing files from the `en-US` folder. 
-1. Translate the `.resw` and `.md` files in the directory.
-1. Once you're done, commit your changes, push to GitHub, and make a pull request.

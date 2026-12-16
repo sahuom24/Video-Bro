@@ -347,25 +347,28 @@ public sealed partial class PlayerControlsViewModel : ObservableRecipient,
     [RelayCommand]
     private void SetAspectRatio(string aspect)
     {
-        switch (aspect)
-        {
-            case "Fit":
-                _aspectRatio = new Size(0, 0);
-                break;
-            case "Fill":
-                _aspectRatio = new Size(double.NaN, double.NaN);
-                break;
-            default:
-                string[] values = aspect.Split(':', StringSplitOptions.RemoveEmptyEntries);
-                if (values.Length != 2) return;
-                if (!double.TryParse(values[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double width)) return;
-                if (!double.TryParse(values[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double height)) return;
-                _aspectRatio = new Size(width, height);
-                break;
-        }
+        if (!AspectRatioHelper.TryParse(aspect, out Size parsed)) return;
+        _aspectRatio = parsed;
 
         Messenger.Send(new ChangeAspectRatioMessage(_aspectRatio));
         Messenger.Send(new PlayerOsdUpdateMessage(PlaybackCommandKind.AspectRatio, value: aspect).ShowMessage());
+    }
+
+    [RelayCommand(CanExecute = nameof(HasActiveItem))]
+    private void SeekRelative(object? parameter)
+    {
+        if (!(MediaPlayer?.CanSeek ?? false)) return;
+
+        double seconds = parameter switch
+        {
+            double d => d,
+            int i => i,
+            string s when double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsed) => parsed,
+            _ => 0
+        };
+
+        if (seconds == 0) return;
+        Messenger.SendSeekWithStatus(TimeSpan.FromSeconds(seconds));
     }
 
     [RelayCommand]
@@ -378,11 +381,11 @@ public sealed partial class PlayerControlsViewModel : ObservableRecipient,
         else if (MediaPlayer?.NaturalVideoHeight > 0)
         {
             double aspectRatio = MediaPlayer.NaturalVideoWidth / (double)MediaPlayer.NaturalVideoHeight;
-            await _windowService.TryEnterCompactLayoutAsync(new Size(240 * aspectRatio, 240));
+            await _windowService.TryEnterCompactLayoutAsync(new Size(300 * aspectRatio, 300));
         }
         else
         {
-            await _windowService.TryEnterCompactLayoutAsync(new Size(240, 240));
+            await _windowService.TryEnterCompactLayoutAsync(new Size(320, 300));
         }
     }
 

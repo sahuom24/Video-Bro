@@ -26,8 +26,16 @@ using Windows.UI.Input;
 namespace Screenbox.Core.ViewModels;
 
 public sealed partial class PlayerElementViewModel : ObservableRecipient,
-    IRecipient<ChangeAspectRatioMessage>
+    IRecipient<ChangeAspectRatioMessage>,
+    IRecipient<ApplySubtitleStylingMessage>
 {
+    private readonly record struct PendingSubtitleStyleRestore(
+        TimeSpan Position,
+        bool WasPlaying,
+        int SubtitleTrackIndex,
+        int AudioTrackIndex,
+        double SubtitleDelayMs);
+
     private const double GestureStepAmount = 5.0;
 
     private enum SlideOrientation
@@ -53,6 +61,7 @@ public sealed partial class PlayerElementViewModel : ObservableRecipient,
     private readonly IPlayerService _playerService;
     private readonly ISystemMediaTransportControlsService _transportControlsService;
     private readonly PlayerSettingsContext _playerSettings;
+    private readonly PlaybackSettingsContext _playbackSettings;
     private readonly DispatcherQueue _dispatcherQueue;
     private readonly DispatcherQueueTimer _clickTimer;
     private readonly DispatcherQueueTimer _pointerWheelTimer;
@@ -65,17 +74,21 @@ public sealed partial class PlayerElementViewModel : ObservableRecipient,
     private double _playbackRateBeforeHold;
     private SlideOrientation _slideOrientation;
     private double _rawPixelsPerViewPixel = 1.0;
+    private string[]? _lastSwapChainOptions;
+    private PendingSubtitleStyleRestore? _pendingStyleRestore;
 
     public PlayerElementViewModel(
         PlayerContext playerContext,
         IPlayerService playerService,
         PlayerSettingsContext playerSettings,
+        PlaybackSettingsContext playbackSettings,
         ISystemMediaTransportControlsService transportControlsService,
         ILogger<PlayerElementViewModel> logger)
     {
         _playerContext = playerContext;
         _playerService = playerService;
         _playerSettings = playerSettings;
+        _playbackSettings = playbackSettings;
         _transportControlsService = transportControlsService;
         _logger = logger;
         _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
@@ -87,6 +100,7 @@ public sealed partial class PlayerElementViewModel : ObservableRecipient,
         transportControlsService.TransportControls.PlaybackPositionChangeRequested += TransportControlsOnPlaybackPositionChangeRequested;
 
         Messenger.Register<ChangeAspectRatioMessage>(this);
+        Messenger.Register<ApplySubtitleStylingMessage>(this);
     }
 
     public void Receive(ChangeAspectRatioMessage message)
@@ -95,8 +109,29 @@ public sealed partial class PlayerElementViewModel : ObservableRecipient,
         SetCropGeometry(message.Value);
     }
 
+    public void Receive(ApplySubtitleStylingMessage message)
+    {
+        if (_lastSwapChainOptions is null || _lastSwapChainOptions.Length == 0)
+        {
+            return;
+        }
+
+        if (MediaPlayer is { PlaybackItem: { } activeItem } player)
+        {
+            _pendingStyleRestore = new PendingSubtitleStyleRestore(
+                player.Position,
+                player.PlaybackState == MediaPlaybackState.Playing,
+                activeItem.SubtitleTracks.SelectedIndex,
+                activeItem.AudioTracks.SelectedIndex,
+                player.SubtitleDelay);
+        }
+
+        Initialize(_lastSwapChainOptions);
+    }
+
     public void Initialize(string[] swapChainOptions)
     {
+        _lastSwapChainOptions = swapChainOptions;
         // Unsubscribe events and set MediaPlayer to null immediately so that
         // downstream consumers (e.g. PlayQueueCoordinator._delayPlay) know the player
         // is unavailable and queue any incoming playback requests for later processing.
@@ -147,6 +182,7 @@ public sealed partial class PlayerElementViewModel : ObservableRecipient,
                     args.Add($"--d3d11-upscale-mode={_playerSettings.VideoUpscale.ToString().ToLower()}");
                 }
 
+                AppendSubtitleStyleArguments(args);
                 args.AddRange(swapChainOptions);
                 IMediaPlayer player;
                 ExceptionDispatchInfo? initException = null;
@@ -261,9 +297,9 @@ public sealed partial class PlayerElementViewModel : ObservableRecipient,
     /// otherwise, <see langword="false"/> to treat it as vertical.</param>
     /// <param name="isTouchpad"><see langword="true"/> if the input originated from a touchpad;
     /// <see langword="false"/> if from a mouse; or <see langword="null"/> to detect automatically via delta heuristics.</param>
-    public void ProcessPointerWheelInput(int delta, bool isHorizontal, bool? isTouchpad = null)
+    public void ProcessPointerWheelInput(int delta, bool isHorizontal, bool? isTouchpad = null, bool isCtrlPressed = false)
     {
-        if (!isHorizontal)
+        if (!isHorizontal && !isCtrlPressed)
         {
             bool touchpad = isTouchpad ?? TouchpadHelper.IsTouchpadDelta(delta);
             int volumeStep = touchpad ? (delta < 0 ? 2 : -2) : (delta > 0 ? 2 : -2);
@@ -276,8 +312,8 @@ public sealed partial class PlayerElementViewModel : ObservableRecipient,
             // Debounce setting the time before manipulation to calculate the culmulative change correctly.
             _pointerWheelTimer.Debounce(() => _timeBeforeManipulation = MediaPlayer.Position, TimeSpan.FromSeconds(1), true);
             Messenger.Send(new TimeChangeOverrideMessage(true));
-            // For mouse wheel, each detent is 120. For touchpad, it can be a smaller value.
-            var seekAmount = -(delta / 12.0);   // Each mouse wheel detent corresponds to a 10 second seek. Touchpad has more precision.
+            // For mouse wheel, each detent is 120. Scrolling up with Ctrl held seeks forward; horizontal follows scroll polarity.
+            double seekAmount = isHorizontal ? -(delta / 12.0) : (delta / 12.0);
             seekAmount = Math.Abs(seekAmount) < 0.5 ? Math.Sign(seekAmount) * 0.5 : seekAmount;
             var newTime = Messenger.Send(new ChangeTimeRequestMessage(TimeSpan.FromSeconds(seekAmount), true)).Response.NewPosition;
             UpdateTimeStatusMessage(newTime);
@@ -474,7 +510,94 @@ public sealed partial class PlayerElementViewModel : ObservableRecipient,
 
     private void OnPlaybackItemChanged(IMediaPlayer sender, ValueChangedEventArgs<IPlaybackItem?> args)
     {
-        if (args.NewValue == null) ClearViewRequested?.Invoke(this, EventArgs.Empty);
+        if (args.NewValue == null)
+        {
+            ClearViewRequested?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        if (_pendingStyleRestore is { } restore)
+        {
+            _pendingStyleRestore = null;
+            _ = RestorePlaybackAfterStyleChangeAsync(sender, args.NewValue, restore);
+        }
+    }
+
+    private void AppendSubtitleStyleArguments(List<string> args)
+    {
+        int scale = (int)_playbackSettings.SubtitleTextSize;
+        if (scale is >= 50 and <= 250)
+        {
+            args.Add($"--sub-text-scale={scale}");
+        }
+
+        switch (_playbackSettings.SubtitleStyle)
+        {
+            case SubtitleStyleOption.Yellow:
+                args.Add("--freetype-color=16776960");
+                args.Add("--freetype-bold");
+                break;
+            case SubtitleStyleOption.Boxed:
+                args.Add("--freetype-color=16777215");
+                args.Add("--freetype-background-opacity=180");
+                break;
+            case SubtitleStyleOption.YellowBoxed:
+                args.Add("--freetype-color=16776960");
+                args.Add("--freetype-background-opacity=180");
+                args.Add("--freetype-bold");
+                break;
+            default:
+                args.Add("--freetype-color=16777215");
+                break;
+        }
+    }
+
+    private async Task RestorePlaybackAfterStyleChangeAsync(
+        IMediaPlayer player,
+        IPlaybackItem playbackItem,
+        PendingSubtitleStyleRestore restore)
+    {
+        try
+        {
+            player.Play();
+            if (restore.Position > TimeSpan.Zero)
+            {
+                player.Position = restore.Position;
+            }
+
+            await playbackItem.WaitForParsedAsync(TimeSpan.FromSeconds(2));
+            if (!ReferenceEquals(MediaPlayer, player) || !ReferenceEquals(player.PlaybackItem, playbackItem))
+            {
+                return;
+            }
+
+            if (restore.Position > TimeSpan.Zero &&
+                player.CanSeek &&
+                Math.Abs((player.Position - restore.Position).TotalSeconds) > 1.0)
+            {
+                player.Position = restore.Position;
+            }
+
+            if (restore.AudioTrackIndex >= 0 && restore.AudioTrackIndex < playbackItem.AudioTracks.Count)
+            {
+                playbackItem.AudioTracks.SelectedIndex = restore.AudioTrackIndex;
+            }
+
+            if (restore.SubtitleTrackIndex >= 0 && restore.SubtitleTrackIndex < playbackItem.SubtitleTracks.Count)
+            {
+                playbackItem.SubtitleTracks.SelectedIndex = restore.SubtitleTrackIndex;
+            }
+
+            player.SubtitleDelay = restore.SubtitleDelayMs;
+            if (!restore.WasPlaying)
+            {
+                player.Pause();
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Failed to restore playback state after applying subtitle style.");
+        }
     }
 
     private void TransportControlsOnPlaybackPositionChangeRequested(SystemMediaTransportControls sender, PlaybackPositionChangeRequestedEventArgs args)

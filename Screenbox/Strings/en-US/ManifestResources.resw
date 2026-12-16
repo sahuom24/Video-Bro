@@ -118,17 +118,17 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppDisplayName" xml:space="preserve">
-    <value>Screenbox</value>
+    <value>Video Bro</value>
   </data>
   <data name="FriendlyAppDisplayName" xml:space="preserve">
-    <value>Screenbox Media Player</value>
-    <comment>Do not translate "Screenbox". Only translate the "Media Player" portion.</comment>
+    <value>Video Bro</value>
+    <comment>Application display name.</comment>
   </data>
   <data name="AppShortName" xml:space="preserve">
-    <value>Screenbox</value>
+    <value>Video Bro</value>
   </data>
   <data name="AppDescription" xml:space="preserve">
-    <value>A modern video player with a focus on performance and ease of use on a wide range of Windows devices.</value>
+    <value>100% free, ad-free Windows video player with 1-click PiP pop-up, all-format playback, and built-in online subtitle search and sync. Built on Screenbox (GPLv3).</value>
   </data>
   <data name="FileDisplayName3GPP" xml:space="preserve">
     <value>3GPP Multimedia File</value>

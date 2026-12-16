@@ -182,6 +182,10 @@ public sealed partial class SeekBarViewModel :
     public void OnSeekBarPointerEvent(bool pressed)
     {
         _timeChangeOverride = pressed;
+        if (!pressed && _seekTimer.IsRunning && IsSeekable && MediaPlayer != null)
+        {
+            SetPlayerPosition(TimeSpan.FromMilliseconds(Time), debounce: false);
+        }
     }
 
     public void UpdatePreviewTime(double normalizedPosition)
@@ -331,12 +335,19 @@ public sealed partial class SeekBarViewModel :
         return new PositionChangedResult(currentPosition, Position, _originalPosition, NaturalDuration);
     }
 
+    private long _suppressPositionSyncUntilTick;
+
     private void SetPlayerPosition(TimeSpan position, bool debounce)
     {
         if (!IsSeekable || MediaPlayer == null) return;
+        _suppressPositionSyncUntilTick = Environment.TickCount64 + 350;
         if (debounce)
         {
-            _seekTimer.Debounce(() => MediaPlayer.Position = position, TimeSpan.FromMilliseconds(50));
+            _seekTimer.Debounce(() =>
+            {
+                _suppressPositionSyncUntilTick = Environment.TickCount64 + 350;
+                MediaPlayer.Position = position;
+            }, TimeSpan.FromMilliseconds(50));
         }
         else
         {
@@ -408,9 +419,10 @@ public sealed partial class SeekBarViewModel :
 
     private void OnPositionChanged(IMediaPlayer sender, object? args)
     {
-        if (_seekTimer.IsRunning || _timeChangeOverride) return;
+        if (_seekTimer.IsRunning || _timeChangeOverride || Environment.TickCount64 < _suppressPositionSyncUntilTick) return;
         _dispatcherQueue.TryEnqueue(() =>
         {
+            if (_seekTimer.IsRunning || _timeChangeOverride || Environment.TickCount64 < _suppressPositionSyncUntilTick) return;
             Time = sender.Position.TotalMilliseconds;
         });
     }

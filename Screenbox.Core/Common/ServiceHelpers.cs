@@ -1,3 +1,6 @@
+using System;
+using System.Net;
+using System.Net.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Screenbox.Core.Contexts;
 using Screenbox.Core.Coordinators;
@@ -5,6 +8,7 @@ using Screenbox.Core.Factories;
 using Screenbox.Core.MediaSources;
 using Screenbox.Core.Playback;
 using Screenbox.Core.Services;
+using Screenbox.Core.Services.Subtitles;
 using Screenbox.Core.ViewModels;
 
 namespace Screenbox.Core;
@@ -18,6 +22,7 @@ public static class ServiceHelpers
         services.AddTransient<PropertyViewModel>();
         services.AddTransient<ChapterViewModel>();
         services.AddTransient<CompositeTrackPickerViewModel>();
+        services.AddTransient<SubtitleDownloaderViewModel>();
         services.AddTransient<SeekBarViewModel>();
         services.AddTransient<VideosPageViewModel>();
         services.AddTransient<NetworkPageViewModel>();
@@ -93,5 +98,19 @@ public static class ServiceHelpers
         services.AddSingleton<IPlaybackMetadataService, VlcMetadataService>();
         services.AddSingleton<IMediaThumbnailService, MediaThumbnailService>();
         services.AddSingleton<ISubtitleService, SubtitleService>();
+        services.AddSingleton<HttpClient>(_ => new HttpClient(new HttpClientHandler
+        {
+            AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate
+        })
+        {
+            Timeout = TimeSpan.FromSeconds(20)
+        });
+        services.AddSingleton<IImdbTitleLookupService, ImdbTitleLookupService>();
+        services.AddSingleton<ISubtitleCacheService, SubtitleCacheService>();
+        services.AddSingleton<ISubtitleProvider, OpenSubtitlesApiProvider>();
+        services.AddSingleton<ISubtitleProvider, OpenSubtitlesLegacyRestProvider>();
+        services.AddSingleton<ISubtitleProvider, StremioOpenSubtitlesProvider>();
+        services.AddSingleton<ISubtitleProvider, SubDlSubtitleProvider>();
+        services.AddSingleton<IOnlineSubtitleService, OnlineSubtitleService>();
     }
 }

@@ -13,6 +13,7 @@ using Screenbox.Core.MediaSources;
 using Screenbox.Core.Messages;
 using Screenbox.Core.Playback;
 using Screenbox.Core.Services;
+using Screenbox.Core.Services.Subtitles;
 using Windows.Storage;
 
 namespace Screenbox.Core.ViewModels;
@@ -65,8 +66,47 @@ public sealed partial class CompositeTrackPickerViewModel : ObservableRecipient,
     [ObservableProperty]
     public partial TrackPickerDisplayMode DisplayMode { get; set; } = TrackPickerDisplayMode.Composite;
 
+    public int SubtitleTextSizeIndex
+    {
+        get => SubtitleAppearanceHelper.ToTextSizeIndex(_playbackSettings.SubtitleTextSize);
+        set
+        {
+            SubtitleTextSizeOption option = SubtitleAppearanceHelper.FromTextSizeIndex(value);
+            if (_playbackSettings.SubtitleTextSize == option) return;
+            _playbackSettings.SubtitleTextSize = option;
+            OnPropertyChanged();
+            Messenger.Send(new ApplySubtitleStylingMessage());
+        }
+    }
+
+    public int SubtitleStyleIndex
+    {
+        get => SubtitleAppearanceHelper.ToStyleIndex(_playbackSettings.SubtitleStyle);
+        set
+        {
+            SubtitleStyleOption option = SubtitleAppearanceHelper.FromStyleIndex(value);
+            if (_playbackSettings.SubtitleStyle == option) return;
+            _playbackSettings.SubtitleStyle = option;
+            OnPropertyChanged();
+            Messenger.Send(new ApplySubtitleStylingMessage());
+        }
+    }
+
+    public bool IsAudioBoostEnabled
+    {
+        get => _playbackSettings.MaxVolume > 100;
+        set
+        {
+            int maxVolume = value ? 200 : 100;
+            if (_playbackSettings.MaxVolume == maxVolume) return;
+            _playbackSettings.MaxVolume = maxVolume;
+            OnPropertyChanged();
+        }
+    }
+
     private readonly IFilesService _filesService;
     private readonly ISubtitleService _subtitleService;
+    private readonly ISubtitleCacheService _subtitleCacheService;
     private readonly PlaybackSettingsContext _playbackSettings;
     private readonly PlayerContext _playerContext;
     private bool _flyoutOpened;
@@ -76,10 +116,12 @@ public sealed partial class CompositeTrackPickerViewModel : ObservableRecipient,
         PlayerContext playerContext,
         IFilesService filesService,
         ISubtitleService subtitleService,
+        ISubtitleCacheService subtitleCacheService,
         PlaybackSettingsContext playbackSettings)
     {
         _filesService = filesService;
         _subtitleService = subtitleService;
+        _subtitleCacheService = subtitleCacheService;
         _playbackSettings = playbackSettings;
         _playerContext = playerContext;
         DisplayMode = TrackPickerDisplayMode.Composite;
@@ -94,23 +136,57 @@ public sealed partial class CompositeTrackPickerViewModel : ObservableRecipient,
     {
         _cts?.Cancel();
         if (MediaPlayer is null) return;
-        if (message.Value is not { MediaType: MediaPlaybackType.Video } media ||
-            media.Source is not IFileMediaSource fileSource ||
-            await _filesService.ResolveFileAsync(fileSource) is not { } file)
+        if (message.Value is not { MediaType: MediaPlaybackType.Video } media)
             return;
+
+        StorageFile? file = media.Source is IFileMediaSource fileSource
+            ? await _filesService.ResolveFileAsync(fileSource)
+            : null;
 
         bool subtitleInitialized = false;
         var playbackSubtitleTrackList = MediaPlayer.PlaybackItem?.SubtitleTracks;
         if (playbackSubtitleTrackList == null) return;
         if (playbackSubtitleTrackList.Count > 0) subtitleInitialized = true;
 
-        if (!subtitleInitialized)
+        if (!subtitleInitialized && file is not null)
         {
             IReadOnlyList<StorageFile> subtitles = await _subtitleService.FindSubtitlesForFileAsync(file, message.NeighboringFilesQuery);
             foreach (StorageFile subtitleFile in subtitles)
             {
                 // Preload subtitle but don't select it
                 playbackSubtitleTrackList.AddExternalSubtitle(subtitleFile, false);
+            }
+        }
+
+        string? mediaHash = null;
+        if (file is not null)
+        {
+            (string Hash, long FileSize)? hashResult = await OpenSubtitlesHasher.TryComputeFileHashAsync(file);
+            mediaHash = hashResult?.Hash;
+        }
+
+        IReadOnlyList<StorageFile> cachedSubtitles = await _subtitleCacheService.GetCachedSubtitlesAsync(
+            file,
+            media.Location,
+            mediaHash);
+
+        int firstCachedTrackIndex = -1;
+        HashSet<string> existingLabels = new(
+            playbackSubtitleTrackList.Select(track => track.Label),
+            StringComparer.OrdinalIgnoreCase);
+
+        foreach (StorageFile cachedFile in cachedSubtitles)
+        {
+            if (existingLabels.Contains(cachedFile.Name))
+            {
+                continue;
+            }
+
+            playbackSubtitleTrackList.AddExternalSubtitle(cachedFile, false);
+            existingLabels.Add(cachedFile.Name);
+            if (firstCachedTrackIndex < 0)
+            {
+                firstCachedTrackIndex = playbackSubtitleTrackList.Count - 1;
             }
         }
 
@@ -136,6 +212,10 @@ public sealed partial class CompositeTrackPickerViewModel : ObservableRecipient,
         if (preferredIndex >= 0)
         {
             playbackSubtitleTrackList.SelectedIndex = preferredIndex;
+        }
+        else if (firstCachedTrackIndex >= 0 && firstCachedTrackIndex < playbackSubtitleTrackList.Count)
+        {
+            playbackSubtitleTrackList.SelectedIndex = firstCachedTrackIndex;
         }
     }
 
@@ -188,12 +268,19 @@ public sealed partial class CompositeTrackPickerViewModel : ObservableRecipient,
             if (file == null) return;
 
             ItemSubtitleTrackList.AddExternalSubtitle(file, true);
+            RefreshSubtitleTracks();
             Messenger.Send(new NotificationMessage(NotificationLevel.Success, NotificationKind.SubtitleAdded, message: file.Name));
         }
         catch (Exception e)
         {
             Messenger.Send(new NotificationMessage(NotificationLevel.Error, NotificationKind.SubtitleLoadFailed, message: e.Message));
         }
+    }
+
+    public void RefreshSubtitleTracks()
+    {
+        UpdateSubtitleTrackList();
+        SubtitleTrackIndex = (ItemSubtitleTrackList?.SelectedIndex + 1) ?? 0;
     }
 
     public void OnFlyoutOpening()
@@ -204,6 +291,9 @@ public sealed partial class CompositeTrackPickerViewModel : ObservableRecipient,
         SubtitleTrackIndex = (ItemSubtitleTrackList?.SelectedIndex + 1) ?? 0;
         AudioTrackIndex = ItemAudioTrackList?.SelectedIndex ?? -1;
         VideoTrackIndex = ItemVideoTrackList?.SelectedIndex ?? -1;
+        OnPropertyChanged(nameof(SubtitleTextSizeIndex));
+        OnPropertyChanged(nameof(SubtitleStyleIndex));
+        OnPropertyChanged(nameof(IsAudioBoostEnabled));
 
         _flyoutOpened = true;
     }

@@ -1,3 +1,4 @@
+using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
@@ -12,6 +13,7 @@ namespace Screenbox.Core.ViewModels;
 
 public sealed partial class PlaybackSessionViewModel : ObservableRecipient,
     IRecipient<ChangePlaybackRateRequestMessage>,
+    IRecipient<ChangeSubtitleDelayRequestMessage>,
     IRecipient<PropertyChangedMessage<IMediaPlayer?>>,
     IRecipient<ResetPlaybackSessionMessage>
 {
@@ -39,6 +41,7 @@ public sealed partial class PlaybackSessionViewModel : ObservableRecipient,
         SubtitleTimingOffset = 0.0;
 
         Messenger.Register<ChangePlaybackRateRequestMessage>(this);
+        Messenger.Register<ChangeSubtitleDelayRequestMessage>(this);
         Messenger.Register<PropertyChangedMessage<IMediaPlayer?>>(this);
         Messenger.Register<ResetPlaybackSessionMessage>(this);
     }
@@ -70,6 +73,15 @@ public sealed partial class PlaybackSessionViewModel : ObservableRecipient,
     {
         SetPlaybackRate(message.Value);
         message.Reply(PlaybackRate);
+    }
+
+    public void Receive(ChangeSubtitleDelayRequestMessage message)
+    {
+        double next = message.IsOffset
+            ? SubtitleTimingOffset + message.Value
+            : message.Value;
+        SubtitleTimingOffset = Math.Round(Math.Clamp(next, -10000.0, 10000.0));
+        message.Reply(SubtitleTimingOffset);
     }
 
     public void Receive(ResetPlaybackSessionMessage message)

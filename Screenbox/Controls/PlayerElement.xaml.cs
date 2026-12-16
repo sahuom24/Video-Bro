@@ -175,7 +175,8 @@ public sealed partial class PlayerElement : UserControl,
 
         var pointer = e.GetCurrentPoint(VideoViewButton);
         var properties = pointer.Properties;
-        ViewModel.ProcessPointerWheelInput(properties.MouseWheelDelta, properties.IsHorizontalMouseWheel);
+        bool isCtrlPressed = (e.KeyModifiers & VirtualKeyModifiers.Control) != 0;
+        ViewModel.ProcessPointerWheelInput(properties.MouseWheelDelta, properties.IsHorizontalMouseWheel, isCtrlPressed: isCtrlPressed);
         ViewModel.OnManipulationCompleted();
         e.Handled = true;
     }

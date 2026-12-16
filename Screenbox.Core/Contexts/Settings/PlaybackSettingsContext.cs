@@ -1,3 +1,4 @@
+using Screenbox.Core.Enums;
 using Screenbox.Core.Services;
 using Windows.Media;
 
@@ -15,6 +16,13 @@ public sealed partial class PlaybackSettingsContext : SettingsContextBase<Playba
     private const string PersistentSubtitleLanguageKey = "Values/SubtitleLanguage";
     private const string PersistPlaybackPositionKey = "Privacy/PersistPlaybackPosition";
     private const string RestorePlaybackPositionKey = "General/RestorePlaybackPosition";
+    private const string PreferredOnlineSubtitleLanguageKey = "Subtitles/PreferredOnlineLanguage";
+    private const string OpenSubtitlesApiKeySettingKey = "Subtitles/OpenSubtitlesApiKey";
+    private const string OpenSubtitlesUsernameKey = "Subtitles/OpenSubtitlesUsername";
+    private const string OpenSubtitlesPasswordKey = "Subtitles/OpenSubtitlesPassword";
+    private const string SubDlApiKeySettingKey = "Subtitles/SubDlApiKey";
+    private const string SubtitleTextSizeKey = "Subtitles/TextSize";
+    private const string SubtitleStyleKey = "Subtitles/Style";
 
     public int Volume
     {
@@ -24,7 +32,7 @@ public sealed partial class PlaybackSettingsContext : SettingsContextBase<Playba
 
     public int MaxVolume
     {
-        get => Get(MaxVolumeKey, 100);
+        get => Get(MaxVolumeKey, 200);
         set => Set(MaxVolumeKey, value);
     }
 
@@ -48,8 +56,50 @@ public sealed partial class PlaybackSettingsContext : SettingsContextBase<Playba
 
     public bool RestorePlaybackPosition
     {
-        get => Get(RestorePlaybackPositionKey, false);
+        get => Get(RestorePlaybackPositionKey, true);
         set => Set(RestorePlaybackPositionKey, value);
+    }
+
+    public string PreferredOnlineSubtitleLanguage
+    {
+        get => Get(PreferredOnlineSubtitleLanguageKey, "en");
+        set => Set(PreferredOnlineSubtitleLanguageKey, value);
+    }
+
+    public string OpenSubtitlesApiKey
+    {
+        get => Get(OpenSubtitlesApiKeySettingKey, string.Empty);
+        set => Set(OpenSubtitlesApiKeySettingKey, value);
+    }
+
+    public string OpenSubtitlesUsername
+    {
+        get => Get(OpenSubtitlesUsernameKey, string.Empty);
+        set => Set(OpenSubtitlesUsernameKey, value);
+    }
+
+    public string OpenSubtitlesPassword
+    {
+        get => Get(OpenSubtitlesPasswordKey, string.Empty);
+        set => Set(OpenSubtitlesPasswordKey, value);
+    }
+
+    public string SubDlApiKey
+    {
+        get => Get(SubDlApiKeySettingKey, string.Empty);
+        set => Set(SubDlApiKeySettingKey, value);
+    }
+
+    public SubtitleTextSizeOption SubtitleTextSize
+    {
+        get => Get(SubtitleTextSizeKey, SubtitleTextSizeOption.Normal);
+        set => Set(SubtitleTextSizeKey, value);
+    }
+
+    public SubtitleStyleOption SubtitleStyle
+    {
+        get => Get(SubtitleStyleKey, SubtitleStyleOption.Default);
+        set => Set(SubtitleStyleKey, value);
     }
 
     public PlaybackSettingsContext(ISettingsStorage storage) : base(storage)
