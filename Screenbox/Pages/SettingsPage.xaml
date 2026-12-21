@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="Screenbox.Pages.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -684,9 +684,7 @@
                     HeaderIcon="{ui:FontIcon Glyph=&#xE8D2;}">
                     <ctc:SettingsExpander.Items>
                         <ctc:SettingsCard Header="{x:Bind strings:Resources.SubtitleSizeLabel}">
-                            <ComboBox
-                                MinWidth="160"
-                                SelectedIndex="{x:Bind ViewModel.SubtitleTextSizeIndex, Mode=TwoWay}">
+                            <ComboBox MinWidth="160" SelectedIndex="{x:Bind ViewModel.SubtitleTextSizeIndex, Mode=TwoWay}">
                                 <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleSizeSmall}" />
                                 <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleSizeNormal}" />
                                 <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleSizeLarge}" />
@@ -694,9 +692,7 @@
                             </ComboBox>
                         </ctc:SettingsCard>
                         <ctc:SettingsCard Header="{x:Bind strings:Resources.SubtitleStyleLabel}">
-                            <ComboBox
-                                MinWidth="160"
-                                SelectedIndex="{x:Bind ViewModel.SubtitleStyleIndex, Mode=TwoWay}">
+                            <ComboBox MinWidth="160" SelectedIndex="{x:Bind ViewModel.SubtitleStyleIndex, Mode=TwoWay}">
                                 <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleStyleDefault}" />
                                 <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleStyleYellow}" />
                                 <ComboBoxItem Content="{x:Bind strings:Resources.SubtitleStyleBoxed}" />
@@ -726,9 +722,7 @@
                                 Text="{x:Bind ViewModel.PlaybackSettings.OpenSubtitlesUsername, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         </ctc:SettingsCard>
                         <ctc:SettingsCard Header="{x:Bind strings:Resources.SettingsOpenSubtitlesPasswordLabel}">
-                            <PasswordBox
-                                MinWidth="240"
-                                Password="{x:Bind ViewModel.PlaybackSettings.OpenSubtitlesPassword, Mode=TwoWay}" />
+                            <PasswordBox MinWidth="240" Password="{x:Bind ViewModel.PlaybackSettings.OpenSubtitlesPassword, Mode=TwoWay}" />
                         </ctc:SettingsCard>
                         <ctc:SettingsCard Header="{x:Bind strings:Resources.SettingsSubDlApiKeyLabel}">
                             <TextBox
