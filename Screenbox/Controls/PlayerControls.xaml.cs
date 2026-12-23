@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml.Controls;
@@ -49,6 +50,11 @@ public sealed partial class PlayerControls : UserControl
         DataContext = Ioc.Default.GetRequiredService<PlayerControlsViewModel>();
         Common = Ioc.Default.GetRequiredService<CommonViewModel>();
         PlaybackSession = Ioc.Default.GetRequiredService<PlaybackSessionViewModel>();
+    }
+
+    private void AudioTrackSubtitlePicker_OnFlyoutCloseRequested(object? sender, EventArgs e)
+    {
+        AudioSubtitlePickerFlyout.Hide();
     }
 
     public void FocusFirstButton(FocusState value = FocusState.Programmatic)

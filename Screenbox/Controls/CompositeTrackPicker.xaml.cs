@@ -28,6 +28,8 @@ public sealed partial class CompositeTrackPicker : UserControl
     public const double TimingOffsetStep = 50d;
     private const double QuickTimingOffsetStep = 500d;
 
+    public event EventHandler? FlyoutCloseRequested;
+
     private bool _isOpeningDownloader;
 
     /// <summary>
@@ -108,10 +110,14 @@ public sealed partial class CompositeTrackPicker : UserControl
         _isOpeningDownloader = true;
         try
         {
+            FlyoutCloseRequested?.Invoke(this, EventArgs.Empty);
+
             if (this.FindAscendant<Popup>() is { } popup)
             {
                 popup.IsOpen = false;
             }
+
+            await Task.Delay(80);
 
             var dialog = new SubtitleDownloaderDialog();
             await dialog.ShowAsync();
@@ -119,6 +125,10 @@ public sealed partial class CompositeTrackPicker : UserControl
             {
                 ViewModel.RefreshSubtitleTracks();
             }
+        }
+        catch (Exception)
+        {
+            // Keep playback unobstructed if the dialog cannot be displayed right now.
         }
         finally
         {

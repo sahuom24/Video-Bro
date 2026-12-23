@@ -112,5 +112,9 @@ public class SubtitleCacheAndSyncTests
         await Assert.That(SubtitleAppearanceHelper.FromTextSizeIndex(3)).IsEqualTo(SubtitleTextSizeOption.ExtraLarge);
         await Assert.That(SubtitleAppearanceHelper.ToTextSizeIndex(SubtitleTextSizeOption.Small)).IsEqualTo(0);
         await Assert.That(SubtitleAppearanceHelper.FromStyleIndex(2)).IsEqualTo(SubtitleStyleOption.Boxed);
+        await Assert.That(SubtitleLanguageHelper.FindCommonLanguageIndex("en")).IsEqualTo(0);
+        await Assert.That(SubtitleLanguageHelper.FindCommonLanguageIndex("hi")).IsGreaterThan(0);
+        await Assert.That(SubtitleLanguageHelper.FindCommonLanguageIndex("eng")).IsEqualTo(0);
+        await Assert.That(SubtitleLanguageHelper.FindCommonLanguageIndex("unknown-xx")).IsEqualTo(0);
     }
 }

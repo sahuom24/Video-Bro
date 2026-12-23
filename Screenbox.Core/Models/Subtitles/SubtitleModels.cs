@@ -33,7 +33,8 @@ public sealed class SubtitleSearchQuery
 /// <summary>
 /// Represents a single subtitle match returned by an online subtitle provider.
 /// </summary>
-public sealed class OnlineSubtitleResult
+[WinRT.GeneratedBindableCustomProperty]
+public sealed partial class OnlineSubtitleResult
 {
     public required string ProviderId { get; init; }
 
@@ -54,6 +55,8 @@ public sealed class OnlineSubtitleResult
     public bool IsHearingImpaired { get; init; }
 
     public string Format { get; init; } = "srt";
+
+    public string FormatDisplay => string.IsNullOrWhiteSpace(Format) ? "SRT" : Format.ToUpperInvariant();
 
     public int? DownloadCount { get; init; }
 
@@ -107,4 +110,19 @@ public sealed class SubtitleDownloadOutcome
 /// <summary>
 /// Represents a selectable subtitle language filter entry.
 /// </summary>
-public sealed record SubtitleLanguageOption(string Code, string DisplayName);
+/// <summary>
+/// Represents a subtitle search language choice selectable in the UI.
+/// </summary>
+[WinRT.GeneratedBindableCustomProperty]
+public sealed partial class SubtitleLanguageOption
+{
+    public SubtitleLanguageOption(string code, string displayName)
+    {
+        Code = code;
+        DisplayName = displayName;
+    }
+
+    public string Code { get; }
+
+    public string DisplayName { get; }
+}

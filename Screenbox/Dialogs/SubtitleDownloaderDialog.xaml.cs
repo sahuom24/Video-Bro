@@ -23,15 +23,24 @@ public sealed partial class SubtitleDownloaderDialog : ContentDialog
     [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     public SubtitleDownloaderDialog()
     {
+        this.DefaultStyleKey = typeof(ContentDialog);
         this.InitializeComponent();
         FlowDirection = GlobalizationHelper.GetFlowDirection();
-        RequestedTheme = ((FrameworkElement)Window.Current.Content).RequestedTheme;
+        RequestedTheme = (Window.Current?.Content as FrameworkElement)?.RequestedTheme ?? ElementTheme.Default;
         DataContext = Ioc.Default.GetRequiredService<SubtitleDownloaderViewModel>();
     }
 
     private async void ContentDialog_OnLoaded(object sender, RoutedEventArgs e)
     {
-        await ViewModel.InitializeForCurrentMediaAsync();
+        try
+        {
+            await ViewModel.InitializeForCurrentMediaAsync();
+        }
+        catch (Exception ex)
+        {
+            ViewModel.HasError = true;
+            ViewModel.ErrorMessage = ex.Message;
+        }
     }
 
     private void ContentDialog_OnClosing(ContentDialog sender, ContentDialogClosingEventArgs args)
@@ -48,15 +57,25 @@ public sealed partial class SubtitleDownloaderDialog : ContentDialog
         }
     }
 
+    [DynamicWindowsRuntimeCast(typeof(FrameworkElement))]
     private async void DownloadButton_OnClick(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: OnlineSubtitleResult subtitle })
+        if (sender is FrameworkElement element &&
+            (element.DataContext as OnlineSubtitleResult ?? element.Tag as OnlineSubtitleResult) is { } subtitle)
         {
-            bool applied = await ViewModel.DownloadAndUseAsync(subtitle);
-            if (applied)
+            try
             {
-                SubtitleApplied = true;
-                Hide();
+                bool applied = await ViewModel.DownloadAndUseAsync(subtitle);
+                if (applied)
+                {
+                    SubtitleApplied = true;
+                    Hide();
+                }
+            }
+            catch (Exception ex)
+            {
+                ViewModel.HasError = true;
+                ViewModel.ErrorMessage = ex.Message;
             }
         }
     }

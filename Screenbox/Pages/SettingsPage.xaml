@@ -18,6 +18,7 @@
     xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     xmlns:storage="using:Windows.Storage"
     xmlns:strings="using:Screenbox.Strings"
+    xmlns:submodels="using:Screenbox.Core.Models.Subtitles"
     xmlns:ui="using:CommunityToolkit.WinUI"
     d:DesignHeight="1472"
     d:DesignWidth="848"
@@ -671,10 +672,14 @@
                     HeaderIcon="{ui:FontIcon Glyph=&#xED1F;}">
                     <ComboBox
                         MinWidth="160"
-                        DisplayMemberPath="DisplayName"
                         ItemsSource="{x:Bind ViewModel.OnlineSubtitleLanguageOptions}"
-                        SelectedValue="{x:Bind ViewModel.PlaybackSettings.PreferredOnlineSubtitleLanguage, Mode=TwoWay}"
-                        SelectedValuePath="Code" />
+                        SelectedIndex="{x:Bind ViewModel.PreferredOnlineSubtitleLanguageIndex, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="submodels:SubtitleLanguageOption">
+                                <TextBlock Text="{x:Bind DisplayName}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                 </ctc:SettingsCard>
 
                 <ctc:SettingsExpander

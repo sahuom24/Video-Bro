@@ -55,6 +55,30 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
 
     public IReadOnlyList<SubtitleLanguageOption> OnlineSubtitleLanguageOptions => SubtitleLanguageHelper.CommonLanguages;
 
+    /// <summary>
+    /// Gets or sets the selected index in <see cref="OnlineSubtitleLanguageOptions"/> without reflection-based ComboBox path lookups.
+    /// </summary>
+    public int PreferredOnlineSubtitleLanguageIndex
+    {
+        get => SubtitleLanguageHelper.FindCommonLanguageIndex(PlaybackSettings.PreferredOnlineSubtitleLanguage);
+        set
+        {
+            if (value < 0 || value >= OnlineSubtitleLanguageOptions.Count)
+            {
+                return;
+            }
+
+            string code = OnlineSubtitleLanguageOptions[value].Code;
+            if (string.Equals(PlaybackSettings.PreferredOnlineSubtitleLanguage, code, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            PlaybackSettings.PreferredOnlineSubtitleLanguage = code;
+            OnPropertyChanged();
+        }
+    }
+
     public int SubtitleTextSizeIndex
     {
         get => SubtitleAppearanceHelper.ToTextSizeIndex(PlaybackSettings.SubtitleTextSize);

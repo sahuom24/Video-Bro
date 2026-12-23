@@ -17,6 +17,7 @@ using Screenbox.Core.Playback;
 using Screenbox.Core.Services;
 using Screenbox.Core.Services.Subtitles;
 using Windows.Storage;
+using Windows.System;
 
 namespace Screenbox.Core.ViewModels;
 
@@ -30,6 +31,7 @@ public sealed partial class SubtitleDownloaderViewModel : ObservableRecipient
     private readonly PlayerContext _playerContext;
     private readonly PlayQueueContext _playQueueContext;
     private readonly PlaybackSettingsContext _playbackSettings;
+    private readonly DispatcherQueue? _dispatcherQueue;
 
     private MediaViewModel? _currentMedia;
     private IStorageFile? _currentSourceFile;
@@ -57,7 +59,27 @@ public sealed partial class SubtitleDownloaderViewModel : ObservableRecipient
     public partial string SearchEpisodeText { get; set; } = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SelectedLanguageIndex))]
     public partial string SelectedLanguageCode { get; set; } = "en";
+
+    /// <summary>
+    /// Gets or sets the zero-based index into <see cref="LanguageOptions"/> for AOT-safe ComboBox selection.
+    /// </summary>
+    public int SelectedLanguageIndex
+    {
+        get => SubtitleLanguageHelper.FindCommonLanguageIndex(SelectedLanguageCode);
+        set
+        {
+            if (value >= 0 && value < LanguageOptions.Count)
+            {
+                string nextCode = LanguageOptions[value].Code;
+                if (!string.Equals(SelectedLanguageCode, nextCode, StringComparison.Ordinal))
+                {
+                    SelectedLanguageCode = nextCode;
+                }
+            }
+        }
+    }
 
     [ObservableProperty]
     public partial string OriginalFileName { get; set; } = string.Empty;
@@ -126,9 +148,41 @@ public sealed partial class SubtitleDownloaderViewModel : ObservableRecipient
         _playerContext = playerContext;
         _playQueueContext = playQueueContext;
         _playbackSettings = playbackSettings;
+        _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
         SelectedLanguageCode = string.IsNullOrWhiteSpace(playbackSettings.PreferredOnlineSubtitleLanguage)
             ? "en"
             : playbackSettings.PreferredOnlineSubtitleLanguage;
+    }
+
+    private Task RunOnUiAsync(Action action)
+    {
+        if (_dispatcherQueue is null || _dispatcherQueue.HasThreadAccess)
+        {
+            action();
+            return Task.CompletedTask;
+        }
+
+        var tcs = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        bool enqueued = _dispatcherQueue.TryEnqueue(() =>
+        {
+            try
+            {
+                action();
+                tcs.TrySetResult(null);
+            }
+            catch (Exception ex)
+            {
+                tcs.TrySetException(ex);
+            }
+        });
+
+        if (!enqueued)
+        {
+            action();
+            return Task.CompletedTask;
+        }
+
+        return tcs.Task;
     }
 
     partial void OnSelectedLanguageCodeChanged(string value)
@@ -142,49 +196,66 @@ public sealed partial class SubtitleDownloaderViewModel : ObservableRecipient
     /// </summary>
     public async Task InitializeForCurrentMediaAsync()
     {
-        CancelPendingSearch();
-
-        _currentMedia = _playQueueContext.CurrentItem?.Media;
-        _currentMediaLocation = _currentMedia?.Location;
-        _currentSourceFile = null;
-        if (_currentMedia?.Source is IFileMediaSource fileSource)
+        try
         {
-            _currentSourceFile = await _filesService.ResolveFileAsync(fileSource);
+            CancelPendingSearch();
+
+            _currentMedia = _playQueueContext.CurrentItem?.Media;
+            _currentMediaLocation = _currentMedia?.Location;
+            _currentSourceFile = null;
+            if (_currentMedia?.Source is IFileMediaSource fileSource)
+            {
+                _currentSourceFile = await _filesService.ResolveFileAsync(fileSource);
+            }
+
+            string preferredLang = string.IsNullOrWhiteSpace(_playbackSettings.PreferredOnlineSubtitleLanguage)
+                ? "en"
+                : _playbackSettings.PreferredOnlineSubtitleLanguage;
+
+            SubtitleSearchQuery query = await _onlineSubtitleService.BuildQueryForMediaAsync(_currentMedia, preferredLang);
+            _currentHash = query.OpenSubtitlesHash;
+            _currentFileSize = query.FileSizeBytes;
+            _initialParsedTitle = query.Title;
+
+            bool shouldSearch = false;
+            await RunOnUiAsync(() =>
+            {
+                SelectedLanguageCode = preferredLang;
+                SearchTitle = query.Title;
+                SearchYearText = query.Year?.ToString() ?? string.Empty;
+                SearchSeasonText = query.Season?.ToString() ?? string.Empty;
+                SearchEpisodeText = query.Episode?.ToString() ?? string.Empty;
+                OriginalFileName = query.OriginalFileName ?? _currentMedia?.Name ?? string.Empty;
+                DetectedHashDisplay = query.OpenSubtitlesHash ?? string.Empty;
+                HasDetectedHash = !string.IsNullOrEmpty(query.OpenSubtitlesHash);
+
+                Results.Clear();
+                ResultCount = 0;
+                HasResults = false;
+                HasSearched = false;
+                HasError = false;
+                ErrorMessage = string.Empty;
+                HasProviderWarnings = false;
+                ProviderWarningMessage = string.Empty;
+                QueriedProvidersDisplay = string.Empty;
+                DownloadingSubtitleId = null;
+                DownloadSucceeded = false;
+                shouldSearch = !string.IsNullOrWhiteSpace(SearchTitle) || HasDetectedHash;
+            });
+
+            if (shouldSearch)
+            {
+                await SearchAsync();
+            }
         }
-
-        string preferredLang = string.IsNullOrWhiteSpace(_playbackSettings.PreferredOnlineSubtitleLanguage)
-            ? "en"
-            : _playbackSettings.PreferredOnlineSubtitleLanguage;
-        SelectedLanguageCode = preferredLang;
-
-        SubtitleSearchQuery query = await _onlineSubtitleService.BuildQueryForMediaAsync(_currentMedia, preferredLang);
-        _currentHash = query.OpenSubtitlesHash;
-        _currentFileSize = query.FileSizeBytes;
-        _initialParsedTitle = query.Title;
-
-        SearchTitle = query.Title;
-        SearchYearText = query.Year?.ToString() ?? string.Empty;
-        SearchSeasonText = query.Season?.ToString() ?? string.Empty;
-        SearchEpisodeText = query.Episode?.ToString() ?? string.Empty;
-        OriginalFileName = query.OriginalFileName ?? _currentMedia?.Name ?? string.Empty;
-        DetectedHashDisplay = query.OpenSubtitlesHash ?? string.Empty;
-        HasDetectedHash = !string.IsNullOrEmpty(query.OpenSubtitlesHash);
-
-        Results.Clear();
-        ResultCount = 0;
-        HasResults = false;
-        HasSearched = false;
-        HasError = false;
-        ErrorMessage = string.Empty;
-        HasProviderWarnings = false;
-        ProviderWarningMessage = string.Empty;
-        QueriedProvidersDisplay = string.Empty;
-        DownloadingSubtitleId = null;
-        DownloadSucceeded = false;
-
-        if (!string.IsNullOrWhiteSpace(SearchTitle) || HasDetectedHash)
+        catch (Exception ex)
         {
-            await SearchAsync();
+            await RunOnUiAsync(() =>
+            {
+                HasError = true;
+                ErrorMessage = ex.Message;
+                IsSearching = false;
+            });
         }
     }
 
@@ -248,22 +319,25 @@ public sealed partial class SubtitleDownloaderViewModel : ObservableRecipient
                 return;
             }
 
-            Results.Clear();
-            foreach (OnlineSubtitleResult item in outcome.Results)
+            await RunOnUiAsync(() =>
             {
-                Results.Add(item);
-            }
+                Results.Clear();
+                foreach (OnlineSubtitleResult item in outcome.Results)
+                {
+                    Results.Add(item);
+                }
 
-            ResultCount = Results.Count;
-            HasResults = ResultCount > 0;
-            HasSearched = true;
-            QueriedProvidersDisplay = string.Join(", ", outcome.QueriedProviders);
+                ResultCount = Results.Count;
+                HasResults = ResultCount > 0;
+                HasSearched = true;
+                QueriedProvidersDisplay = string.Join(", ", outcome.QueriedProviders);
 
-            if (outcome.Results.Count == 0 && outcome.ProviderErrors.Count > 0)
-            {
-                HasProviderWarnings = true;
-                ProviderWarningMessage = string.Join(" • ", outcome.ProviderErrors);
-            }
+                if (outcome.Results.Count == 0 && outcome.ProviderErrors.Count > 0)
+                {
+                    HasProviderWarnings = true;
+                    ProviderWarningMessage = string.Join(" • ", outcome.ProviderErrors);
+                }
+            });
         }
         catch (OperationCanceledException)
         {
@@ -271,14 +345,17 @@ public sealed partial class SubtitleDownloaderViewModel : ObservableRecipient
         }
         catch (Exception ex)
         {
-            HasError = true;
-            ErrorMessage = ex.Message;
+            await RunOnUiAsync(() =>
+            {
+                HasError = true;
+                ErrorMessage = ex.Message;
+            });
         }
         finally
         {
             if (ReferenceEquals(_searchCts, cts))
             {
-                IsSearching = false;
+                await RunOnUiAsync(() => IsSearching = false);
             }
         }
     }
@@ -305,34 +382,43 @@ public sealed partial class SubtitleDownloaderViewModel : ObservableRecipient
                 _currentMediaLocation,
                 _currentHash);
 
-            ISubtitleTrackList? tracks = _playerContext.MediaPlayer?.PlaybackItem?.SubtitleTracks;
-            tracks?.AddExternalSubtitle(outcome.File, true);
+            await RunOnUiAsync(() =>
+            {
+                ISubtitleTrackList? tracks = _playerContext.MediaPlayer?.PlaybackItem?.SubtitleTracks;
+                tracks?.AddExternalSubtitle(outcome.File, true);
 
-            LastDownloadedFileName = outcome.File.Name;
-            LastDownloadSavedNextToVideo = outcome.SavedNextToVideo;
-            DownloadSucceeded = true;
+                LastDownloadedFileName = outcome.File.Name;
+                LastDownloadSavedNextToVideo = outcome.SavedNextToVideo;
+                DownloadSucceeded = true;
 
-            Messenger.Send(new NotificationMessage(
-                NotificationLevel.Success,
-                NotificationKind.SubtitleAdded,
-                message: outcome.File.Name));
+                Messenger.Send(new NotificationMessage(
+                    NotificationLevel.Success,
+                    NotificationKind.SubtitleAdded,
+                    message: outcome.File.Name));
+            });
 
             return true;
         }
         catch (Exception ex)
         {
-            HasError = true;
-            ErrorMessage = ex.Message;
-            Messenger.Send(new NotificationMessage(
-                NotificationLevel.Error,
-                NotificationKind.SubtitleLoadFailed,
-                message: ex.Message));
+            await RunOnUiAsync(() =>
+            {
+                HasError = true;
+                ErrorMessage = ex.Message;
+                Messenger.Send(new NotificationMessage(
+                    NotificationLevel.Error,
+                    NotificationKind.SubtitleLoadFailed,
+                    message: ex.Message));
+            });
             return false;
         }
         finally
         {
-            IsDownloading = false;
-            DownloadingSubtitleId = null;
+            await RunOnUiAsync(() =>
+            {
+                IsDownloading = false;
+                DownloadingSubtitleId = null;
+            });
         }
     }
 }

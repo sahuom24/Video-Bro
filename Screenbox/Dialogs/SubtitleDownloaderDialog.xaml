@@ -15,8 +15,8 @@
     mc:Ignorable="d">
 
     <Grid
-        MinWidth="500"
-        MaxWidth="620"
+        MinWidth="420"
+        MaxWidth="520"
         RowSpacing="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -70,13 +70,18 @@
                 PlaceholderText="{x:Bind strings:Resources.SubtitleSearchPlaceholder}"
                 Text="{x:Bind ViewModel.SearchTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             <ComboBox
+                xmlns:submodels="using:Screenbox.Core.Models.Subtitles"
                 Grid.Column="1"
                 HorizontalAlignment="Stretch"
-                DisplayMemberPath="DisplayName"
                 Header="{x:Bind strings:Resources.SubtitleSearchLanguageLabel}"
                 ItemsSource="{x:Bind ViewModel.LanguageOptions}"
-                SelectedValue="{x:Bind ViewModel.SelectedLanguageCode, Mode=TwoWay}"
-                SelectedValuePath="Code" />
+                SelectedIndex="{x:Bind ViewModel.SelectedLanguageIndex, Mode=TwoWay}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="submodels:SubtitleLanguageOption">
+                        <TextBlock Text="{x:Bind DisplayName}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
             <Button
                 Grid.Column="2"
                 VerticalAlignment="Bottom"
@@ -196,19 +201,19 @@
                                     <TextBlock
                                         FontSize="11"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Text="{x:Bind Format.ToUpperInvariant()}" />
+                                        Text="{x:Bind FormatDisplay}" />
                                 </Border>
                                 <Border
                                     Padding="5,1"
                                     Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
-                                    BorderBrush="{ThemeResource SystemFillColorSuccessBrush}"
+                                    BorderBrush="{ThemeResource AccentFillColorCustomBrush}"
                                     BorderThickness="1"
                                     CornerRadius="3"
                                     Visibility="{x:Bind IsHashMatch, Converter={StaticResource BoolToVisibilityConverter}}">
                                     <TextBlock
                                         FontSize="11"
                                         FontWeight="SemiBold"
-                                        Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                         Text="{x:Bind strings:Resources.SubtitleHashMatchBadge}" />
                                 </Border>
                                 <Border
@@ -228,8 +233,7 @@
                             Grid.Column="1"
                             VerticalAlignment="Center"
                             Click="DownloadButton_OnClick"
-                            Content="{x:Bind strings:Resources.SubtitleDownloadAndUse}"
-                            Tag="{x:Bind}" />
+                            Content="{x:Bind strings:Resources.SubtitleDownloadAndUse}" />
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>

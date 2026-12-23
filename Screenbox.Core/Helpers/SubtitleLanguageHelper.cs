@@ -218,6 +218,37 @@ public static class SubtitleLanguageHelper
         return normalized.Count > 0 ? normalized : (string[])["en"];
     }
 
+    /// <summary>
+    /// Returns the index in <see cref="CommonLanguages"/> matching <paramref name="languageCode"/>, or 0 if not found.
+    /// </summary>
+    public static int FindCommonLanguageIndex(string? languageCode)
+    {
+        if (string.IsNullOrWhiteSpace(languageCode))
+        {
+            return 0;
+        }
+
+        string trimmed = languageCode.Trim();
+        for (int i = 0; i < CommonLanguages.Count; i++)
+        {
+            if (string.Equals(CommonLanguages[i].Code, trimmed, StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
+            }
+        }
+
+        string normalized = NormalizeToTwoLetter(trimmed);
+        for (int i = 0; i < CommonLanguages.Count; i++)
+        {
+            if (string.Equals(CommonLanguages[i].Code, normalized, StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
+            }
+        }
+
+        return 0;
+    }
+
     public static bool MatchesLanguageFilter(string? candidateLanguage, IReadOnlyList<string>? requestedLanguages)
     {
         if (requestedLanguages is null || requestedLanguages.Count == 0)
