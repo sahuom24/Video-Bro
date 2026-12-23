@@ -112,17 +112,6 @@
                     <TextBlock x:Name="HomeNavItemText" Text="{x:Bind strings:Resources.Home}" />
                 </muxc:NavigationViewItem>
                 <muxc:NavigationViewItem
-                    extensions:AcceleratorService.ToolTip="{x:Bind strings:Resources.MusicLibrary}"
-                    AccessKey="{x:Bind strings:KeyboardResources.NavigationItemMusicKey}"
-                    Icon="Audio"
-                    KeyTipPlacementMode="Right"
-                    Tag="music">
-                    <muxc:NavigationViewItem.KeyboardAccelerators>
-                        <KeyboardAccelerator Key="U" Modifiers="Control" />
-                    </muxc:NavigationViewItem.KeyboardAccelerators>
-                    <TextBlock x:Name="MusicNavItemText" Text="{x:Bind strings:Resources.MusicLibrary}" />
-                </muxc:NavigationViewItem>
-                <muxc:NavigationViewItem
                     extensions:AcceleratorService.ToolTip="{x:Bind strings:Resources.VideoLibrary}"
                     AccessKey="{x:Bind strings:KeyboardResources.NavigationItemVideosKey}"
                     KeyTipPlacementMode="Right"
@@ -175,6 +164,17 @@
                         <KeyboardAccelerator Key="P" Modifiers="Control" />
                     </muxc:NavigationViewItem.KeyboardAccelerators>
                     <TextBlock x:Name="PlaylistsNavItemText" Text="{x:Bind strings:Resources.Playlists}" />
+                </muxc:NavigationViewItem>
+                <muxc:NavigationViewItem
+                    extensions:AcceleratorService.ToolTip="{x:Bind strings:Resources.MusicLibrary}"
+                    AccessKey="{x:Bind strings:KeyboardResources.NavigationItemMusicKey}"
+                    Icon="Audio"
+                    KeyTipPlacementMode="Right"
+                    Tag="music">
+                    <muxc:NavigationViewItem.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="U" Modifiers="Control" />
+                    </muxc:NavigationViewItem.KeyboardAccelerators>
+                    <TextBlock x:Name="MusicNavItemText" Text="{x:Bind strings:Resources.MusicLibrary}" />
                 </muxc:NavigationViewItem>
             </muxc:NavigationView.MenuItems>
             <muxc:NavigationView.FooterMenuItems>
@@ -252,7 +252,7 @@
             Description="{x:Bind strings:Resources.CriticalError}"
             Emoticon="Sad"
             Message="{x:Bind ViewModel.CriticalErrorMessage, Mode=OneWay}"
-            NavigateUri="https://github.com/huynhsontung/Screenbox"
+            NavigateUri="https://github.com/sahuom24/Video-Bro"
             Visibility="Collapsed">
             <Border Background="{ThemeResource SystemControlForegroundChromeWhiteBrush}">
                 <Path

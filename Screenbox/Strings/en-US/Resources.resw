@@ -352,10 +352,10 @@
     <value>Settings</value>
   </data>
   <data name="WelcomePanelHeader" xml:space="preserve">
-    <value>Welcome to Screenbox</value>
+    <value>Video Bro</value>
   </data>
   <data name="WelcomePanelSubtext" xml:space="preserve">
-    <value>Let's start playing some of your media content to get things going.</value>
+    <value>100% free, zero-ads player for every format — with 1-click PiP pop-up and built-in online subtitles.</value>
   </data>
   <data name="Properties" xml:space="preserve">
     <value>Properties</value>
@@ -571,7 +571,7 @@
     <comment>#Format[Plural Int]</comment>
   </data>
   <data name="AccessDeniedMessage" xml:space="preserve">
-    <value>Access denied. Please verify your privacy settings to ensure Screenbox has sufficient permissions.</value>
+    <value>Access denied. Please verify your privacy settings to ensure Video Bro has sufficient permissions.</value>
   </data>
   <data name="AccessDeniedMusicLibraryTitle" xml:space="preserve">
     <value>Can't access music library</value>
@@ -697,7 +697,7 @@
     <value>Slide vertically to adjust volume</value>
   </data>
   <data name="AppFriendlyName" xml:space="preserve">
-    <value>Screenbox Media Player</value>
+    <value>Video Bro</value>
   </data>
   <data name="HyperlinkSourceCode" xml:space="preserve">
     <value>Source code</value>
@@ -1342,6 +1342,45 @@
   </data>
   <data name="SettingsAudioBoostDesc" xml:space="preserve">
     <value>Let volume exceed 100% to make quiet videos easier to hear</value>
+  </data>
+  <data name="HomeQuickActionsHeader" xml:space="preserve">
+    <value>Quick launch</value>
+  </data>
+  <data name="HomeOpenVideoTitle" xml:space="preserve">
+    <value>Open video</value>
+  </data>
+  <data name="HomeOpenVideoDescription" xml:space="preserve">
+    <value>MKV, MP4, AVI, WebM, HEVC, AV1</value>
+  </data>
+  <data name="HomeOpenFolderDescription" xml:space="preserve">
+    <value>Queue and play a local folder</value>
+  </data>
+  <data name="HomeOpenUrlDescription" xml:space="preserve">
+    <value>HTTP, HLS, M3U8, RTSP streams</value>
+  </data>
+  <data name="HomeBrowseVideosTitle" xml:space="preserve">
+    <value>Video library</value>
+  </data>
+  <data name="HomeBrowseVideosDescription" xml:space="preserve">
+    <value>Browse your video folders</value>
+  </data>
+  <data name="HomeDropMediaTip" xml:space="preserve">
+    <value>Drop any video, subtitle, or folder anywhere to start playing</value>
+  </data>
+  <data name="HomeTagline" xml:space="preserve">
+    <value>All formats • 1-click PiP pop-up • Built-in subtitle downloader</value>
+  </data>
+  <data name="HomeContinueWatching" xml:space="preserve">
+    <value>Continue watching &amp; recent</value>
+  </data>
+  <data name="HomeEmptyRecentHeader" xml:space="preserve">
+    <value>No recent videos yet</value>
+  </data>
+  <data name="HomeEmptyRecentSubtext" xml:space="preserve">
+    <value>Open a video file, folder, or stream URL above — your watch history and resume timestamps will appear here.</value>
+  </data>
+  <data name="HomeShortcutsHint" xml:space="preserve">
+    <value>Shortcuts: Space / K Play  ·  F Fullscreen  ·  Ctrl+M Pop-up PiP  ·  G / H Subtitle sync</value>
   </data>
 </root>
 

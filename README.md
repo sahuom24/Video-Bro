@@ -50,5 +50,5 @@ MSBuild.exe Screenbox\Screenbox.csproj `
 
 ## Installing Sideload Bundle
 
-Double-click [`scripts\Install-VideoBro.cmd`](scripts/Install-VideoBro.cmd) (or copy it alongside the built `.msixbundle` in `AppPackages\Screenbox_1.0.0.0_Test\` and double-click it). It bypasses restrictive PowerShell execution policies, trusts the test code-signing certificate once via UAC (`LocalMachine\TrustedPeople`), and installs the matching ARM64/x64 package without legacy developer-license prompts.
+Double-click [`scripts\Install-VideoBro.cmd`](scripts/Install-VideoBro.cmd) (or copy it alongside the built `.msixbundle` in `AppPackages\Screenbox_*_Test\` and double-click it). It bypasses restrictive PowerShell execution policies, trusts the test code-signing certificate once via UAC (`LocalMachine\TrustedPeople`), and installs the matching ARM64/x64 package without legacy developer-license prompts.
 

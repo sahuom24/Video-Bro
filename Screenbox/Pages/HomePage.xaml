@@ -1,4 +1,4 @@
-<Page
+﻿<Page
     x:Class="Screenbox.Pages.HomePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -72,34 +72,7 @@
                 </flyouts:MediaMenuFlyout.AdditionalItems>
             </flyouts:MediaMenuFlyout>
 
-            <MenuFlyout x:Key="OpenFlyout" Placement="{x:Bind helpers:GlobalizationHelper.MirrorWhenRightToLeft(primitives:FlyoutPlacementMode.BottomEdgeAlignedRight)}">
-                <MenuFlyoutItem
-                    AccessKey="{x:Bind strings:KeyboardResources.MenuItemFileKey}"
-                    Command="{x:Bind Common.OpenFilesCommand}"
-                    Icon="{ui:FontIcon FontFamily={StaticResource ScreenboxSymbolThemeFontFamily},
-                                       Glyph={StaticResource FolderOpenGlyph}}"
-                    Text="{x:Bind strings:Resources.OpenFiles}" />
-                <MenuFlyoutItem
-                    AccessKey="{x:Bind strings:KeyboardResources.MenuItemFolderKey}"
-                    Command="{x:Bind ViewModel.OpenFolderCommand}"
-                    Text="{x:Bind strings:Resources.OpenFolder}">
-                    <MenuFlyoutItem.Icon>
-                        <FontIcon
-                            x:Name="OpenMenuFlyoutFolderItemIcon"
-                            FontFamily="{StaticResource ScreenboxSymbolThemeFontFamily}"
-                            Glyph="{StaticResource FolderListGlyph}" />
-                    </MenuFlyoutItem.Icon>
-                </MenuFlyoutItem>
-                <MenuFlyoutItem
-                    AccessKey="{x:Bind strings:KeyboardResources.MenuItemUrlKey}"
-                    Icon="{ui:SymbolIcon Symbol=Globe}"
-                    KeyTipPlacementMode="Left"
-                    Text="{x:Bind strings:Resources.OpenUrl}">
-                    <MenuFlyoutItem.Command>
-                        <commands:OpenUrlCommand NextCommand="{x:Bind ViewModel.OpenUrlCommand}" />
-                    </MenuFlyoutItem.Command>
-                </MenuFlyoutItem>
-            </MenuFlyout>
+            <commands:OpenUrlCommand x:Key="HomeOpenUrlCommand" NextCommand="{x:Bind ViewModel.OpenUrlCommand}" />
         </ResourceDictionary>
     </Page.Resources>
 
@@ -107,60 +80,286 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
+        <!--  Clean video-first header  -->
         <Grid
             x:Name="HeaderGrid"
             Grid.Row="0"
             MinHeight="{StaticResource PageHeaderMinHeight}"
             Margin="{StaticResource BottomMediumMargin}"
             Padding="{StaticResource ContentPagePadding}">
-            <TextBlock
-                x:Name="HeaderText"
-                Style="{StaticResource TitleMediumTextBlockStyle}"
-                Text="{x:Bind strings:Resources.Home}" />
-            <sbuc:SplitButtonEx
-                x:Name="HeaderOpenButton"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Top"
-                AutomationProperties.HelpText="{x:Bind strings:Resources.OpenFilesToolTip}"
-                AutomationProperties.Name="{x:Bind HeaderOpenButtonText.Text}"
-                Command="{x:Bind Common.OpenFilesCommand}"
-                Flyout="{StaticResource OpenFlyout}"
-                IsSecondaryButtonTabStop="True"
-                PrimaryButtonAccessKey="{x:Bind strings:KeyboardResources.CommandAddOpenFilesKey}"
-                PrimaryButtonToolTip="{x:Bind strings:Resources.OpenFilesToolTip}"
-                SecondaryButtonAccessKey="{x:Bind strings:KeyboardResources.CommandMoreOptionsKey}"
-                SecondaryButtonToolTip="{x:Bind strings:Resources.OpenFilesSecondaryToolTip}"
-                Style="{StaticResource DefaultSplitButtonStyle}">
-                <StackPanel Orientation="Horizontal">
-                    <FontIcon
-                        Margin="{StaticResource IconButtonStandardIconMargin}"
-                        FontFamily="{StaticResource ScreenboxSymbolThemeFontFamily}"
-                        Glyph="{StaticResource FolderOpenGlyph}" />
-                    <TextBlock
-                        x:Name="HeaderOpenButtonText"
-                        Margin="8,0,0,0"
-                        Text="{x:Bind strings:Resources.OpenFiles}" />
-                </StackPanel>
-                <interactivity:Interaction.Behaviors>
-                    <behaviors:AutoFocusBehavior />
-                </interactivity:Interaction.Behaviors>
-            </sbuc:SplitButtonEx>
+            <StackPanel Orientation="Vertical" Spacing="2">
+                <TextBlock
+                    x:Name="HeaderText"
+                    Style="{StaticResource TitleMediumTextBlockStyle}"
+                    Text="{x:Bind strings:Resources.WelcomePanelHeader}" />
+                <TextBlock
+                    x:Name="HeaderTaglineText"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Text="{x:Bind strings:Resources.HomeTagline}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Grid>
+
+        <!--  Quick-launch action deck (always accessible)  -->
+        <Grid
+            x:Name="QuickLaunchGrid"
+            Grid.Row="1"
+            Margin="0,0,0,16"
+            Padding="{StaticResource ContentPagePadding}"
+            ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid
+                x:Name="QuickLaunchPrimaryPair"
+                Grid.Row="0"
+                Grid.Column="0"
+                ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Button
+                    x:Name="QuickLaunchOpenVideoButton"
+                    Grid.Column="0"
+                    MinHeight="78"
+                    Padding="14,12"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    AccessKey="{x:Bind strings:KeyboardResources.CommandAddOpenFilesKey}"
+                    AutomationProperties.HelpText="{x:Bind strings:Resources.OpenFilesToolTip}"
+                    AutomationProperties.Name="{x:Bind strings:Resources.HomeOpenVideoTitle}"
+                    Command="{x:Bind Common.OpenFilesCommand}"
+                    CornerRadius="8"
+                    Style="{StaticResource AccentButtonStyle}">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon
+                            VerticalAlignment="Center"
+                            FontFamily="{StaticResource ScreenboxSymbolThemeFontFamily}"
+                            FontSize="20"
+                            Glyph="{StaticResource PlayGlyph}" />
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Spacing="2">
+                            <TextBlock
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind strings:Resources.HomeOpenVideoTitle}"
+                                TextTrimming="CharacterEllipsis" />
+                            <TextBlock
+                                x:Name="QuickLaunchOpenVideoDesc"
+                                MaxLines="2"
+                                Opacity="0.88"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind strings:Resources.HomeOpenVideoDescription}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                    <interactivity:Interaction.Behaviors>
+                        <behaviors:AutoFocusBehavior />
+                    </interactivity:Interaction.Behaviors>
+                </Button>
+
+                <Button
+                    x:Name="QuickLaunchOpenFolderButton"
+                    Grid.Column="1"
+                    MinHeight="78"
+                    Padding="14,12"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    AccessKey="{x:Bind strings:KeyboardResources.MenuItemFolderKey}"
+                    AutomationProperties.HelpText="{x:Bind strings:Resources.HomeOpenFolderDescription}"
+                    AutomationProperties.Name="{x:Bind strings:Resources.OpenFolder}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    Command="{x:Bind ViewModel.OpenFolderCommand}"
+                    CornerRadius="8">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border
+                            Width="36"
+                            Height="36"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                            CornerRadius="8">
+                            <FontIcon
+                                x:Name="QuickLaunchFolderIcon"
+                                FontFamily="{StaticResource ScreenboxSymbolThemeFontFamily}"
+                                FontSize="16"
+                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                Glyph="{StaticResource FolderListGlyph}" />
+                        </Border>
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Spacing="2">
+                            <TextBlock
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind strings:Resources.OpenFolder}"
+                                TextTrimming="CharacterEllipsis" />
+                            <TextBlock
+                                x:Name="QuickLaunchOpenFolderDesc"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                MaxLines="2"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind strings:Resources.HomeOpenFolderDescription}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+            </Grid>
+
+            <Grid
+                x:Name="QuickLaunchSecondaryPair"
+                Grid.Row="0"
+                Grid.Column="1"
+                ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Button
+                    x:Name="QuickLaunchStreamUrlButton"
+                    Grid.Column="0"
+                    MinHeight="78"
+                    Padding="14,12"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    AccessKey="{x:Bind strings:KeyboardResources.MenuItemUrlKey}"
+                    AutomationProperties.HelpText="{x:Bind strings:Resources.HomeOpenUrlDescription}"
+                    AutomationProperties.Name="{x:Bind strings:Resources.OpenUrl}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    Command="{StaticResource HomeOpenUrlCommand}"
+                    CornerRadius="8">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border
+                            Width="36"
+                            Height="36"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                            CornerRadius="8">
+                            <FontIcon
+                                FontSize="16"
+                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                Glyph="&#xE774;" />
+                        </Border>
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Spacing="2">
+                            <TextBlock
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind strings:Resources.OpenUrl}"
+                                TextTrimming="CharacterEllipsis" />
+                            <TextBlock
+                                x:Name="QuickLaunchStreamUrlDesc"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                MaxLines="2"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind strings:Resources.HomeOpenUrlDescription}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+
+                <Button
+                    x:Name="QuickLaunchBrowseLibraryButton"
+                    Grid.Column="1"
+                    MinHeight="78"
+                    Padding="14,12"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    AutomationProperties.HelpText="{x:Bind strings:Resources.HomeBrowseVideosDescription}"
+                    AutomationProperties.Name="{x:Bind strings:Resources.HomeBrowseVideosTitle}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    Command="{x:Bind Common.OpenVideosLibraryCommand}"
+                    CornerRadius="8">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border
+                            Width="36"
+                            Height="36"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                            CornerRadius="8">
+                            <FontIcon
+                                FontFamily="{StaticResource ScreenboxSymbolThemeFontFamily}"
+                                FontSize="16"
+                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                Glyph="{StaticResource MoviesGlyph}" />
+                        </Border>
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Spacing="2">
+                            <TextBlock
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind strings:Resources.HomeBrowseVideosTitle}"
+                                TextTrimming="CharacterEllipsis" />
+                            <TextBlock
+                                x:Name="QuickLaunchBrowseLibraryDesc"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                MaxLines="2"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind strings:Resources.HomeBrowseVideosDescription}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+            </Grid>
         </Grid>
 
         <Grid
             x:Name="RecentSubHeaderGrid"
-            Grid.Row="1"
-            MinHeight="48"
+            Grid.Row="2"
+            MinHeight="44"
             Padding="{StaticResource ContentPagePadding}">
             <TextBlock
                 x:Name="GridViewHeaderText"
                 VerticalAlignment="Center"
                 AutomationProperties.HeadingLevel="Level2"
                 Style="{StaticResource SubtitleTextBlockStyle}"
-                Text="{x:Bind strings:Resources.Recent}" />
+                Text="{x:Bind strings:Resources.HomeContinueWatching}" />
             <controls:SelectionBarControl
                 x:Name="SelectionBar"
                 ctAnimations:Implicit.ShowAnimations="{StaticResource SelectionBarEntranceImplicitAnimation}"
@@ -179,8 +378,8 @@
 
         <GridView
             x:Name="RecentFilesGridView"
-            Grid.Row="2"
-            Margin="0,16,0,0"
+            Grid.Row="3"
+            Margin="0,12,0,0"
             Padding="{StaticResource MediaContentPagePadding}"
             ui:ListViewExtensions.Command="{x:Bind ViewModel.PlayCommand}"
             ui:ScrollViewerExtensions.VerticalScrollBarMargin="{x:Bind Common.ScrollBarMargin, Mode=OneWay}"
@@ -210,52 +409,88 @@
             </interactivity:Interaction.Behaviors>
         </GridView>
 
-        <!--  Empty recent list  -->
+        <!--  Minimal empty-history panel  -->
         <ScrollViewer
             x:Name="WelcomeViewer"
-            Grid.Row="2"
+            Grid.Row="3"
             Margin="{x:Bind Common.FooterBottomPaddingMargin, Mode=OneWay}"
             Padding="{StaticResource ContentPagePadding}"
             HorizontalScrollBarVisibility="Disabled"
             HorizontalScrollMode="Disabled"
             VerticalScrollBarVisibility="Auto"
             Visibility="Collapsed">
-            <sbuc:ContentUnavailableView
-                x:Name="WelcomePanel"
-                Title="{x:Bind strings:Resources.WelcomePanelHeader}"
-                IsOpen="False"
-                Message="{x:Bind strings:Resources.WelcomePanelSubtext}">
-                <FontIcon
-                    x:Name="WelcomePanelIcon"
-                    Margin="0,-16,-8,0"
-                    FontFamily="Segoe UI Emoji"
-                    FontSize="{StaticResource NoContentPanelIconFontSize}"
-                    Glyph="&#x1F44B;" />
-                <sbuc:ContentUnavailableView.ActionContent>
-                    <sbuc:SplitButtonEx
-                        AutomationProperties.HelpText="{x:Bind strings:Resources.OpenFilesToolTip}"
-                        AutomationProperties.Name="{x:Bind strings:Resources.OpenFiles}"
-                        Command="{x:Bind Common.OpenFilesCommand}"
-                        Flyout="{StaticResource OpenFlyout}"
-                        IsSecondaryButtonTabStop="True"
-                        PrimaryButtonAccessKey="{x:Bind strings:KeyboardResources.CommandAddOpenFilesKey}"
-                        PrimaryButtonToolTip="{x:Bind strings:Resources.OpenFilesToolTip}"
-                        SecondaryButtonAccessKey="{x:Bind strings:KeyboardResources.CommandMoreOptionsKey}"
-                        SecondaryButtonToolTip="{x:Bind strings:Resources.OpenFilesSecondaryToolTip}"
-                        Style="{StaticResource AccentSplitButtonStyle}">
-                        <StackPanel Orientation="Horizontal">
+            <Border
+                Margin="0,4,0,24"
+                Padding="24,22"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Top"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="12">
+                <StackPanel Spacing="14">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border
+                            Width="48"
+                            Height="48"
+                            VerticalAlignment="Top"
+                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                            CornerRadius="10">
                             <FontIcon
-                                Margin="{StaticResource IconButtonStandardIconMargin}"
                                 FontFamily="{StaticResource ScreenboxSymbolThemeFontFamily}"
-                                Glyph="{StaticResource FolderOpenGlyph}" />
-                            <TextBlock Margin="8,0,0,0" Text="{x:Bind strings:Resources.OpenFiles}" />
+                                FontSize="22"
+                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                Glyph="{StaticResource MoviesGlyph}" />
+                        </Border>
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Spacing="4">
+                            <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind strings:Resources.HomeEmptyRecentHeader}" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource BodyTextBlockStyle}"
+                                Text="{x:Bind strings:Resources.HomeEmptyRecentSubtext}"
+                                TextWrapping="Wrap" />
                         </StackPanel>
-                        <interactivity:Interaction.Behaviors>
-                            <behaviors:AutoFocusBehavior />
-                        </interactivity:Interaction.Behaviors>
-                    </sbuc:SplitButtonEx>
-                </sbuc:ContentUnavailableView.ActionContent>
-            </sbuc:ContentUnavailableView>
+                    </Grid>
+
+                    <Border
+                        Padding="12,10"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                        CornerRadius="8">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnSpacing="10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <FontIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="14"
+                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                    Glyph="&#xE896;" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind strings:Resources.HomeDropMediaTip}"
+                                    TextWrapping="Wrap" />
+                            </Grid>
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind strings:Resources.HomeShortcutsHint}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
         </ScrollViewer>
 
         <interactivity:Interaction.Behaviors>
@@ -272,12 +507,19 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="HeaderGrid.Padding" Value="{StaticResource ContentPageMinimalPadding}" />
-                        <Setter Target="HeaderOpenButtonText.Visibility" Value="Collapsed" />
+                        <Setter Target="QuickLaunchGrid.Padding" Value="{StaticResource ContentPageMinimalPadding}" />
+                        <Setter Target="QuickLaunchGrid.RowSpacing" Value="10" />
+                        <Setter Target="QuickLaunchPrimaryPair.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="QuickLaunchSecondaryPair.(Grid.Row)" Value="1" />
+                        <Setter Target="QuickLaunchSecondaryPair.(Grid.Column)" Value="0" />
+                        <Setter Target="QuickLaunchSecondaryPair.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="QuickLaunchOpenVideoDesc.Visibility" Value="Collapsed" />
+                        <Setter Target="QuickLaunchOpenFolderDesc.Visibility" Value="Collapsed" />
+                        <Setter Target="QuickLaunchStreamUrlDesc.Visibility" Value="Collapsed" />
+                        <Setter Target="QuickLaunchBrowseLibraryDesc.Visibility" Value="Collapsed" />
                         <Setter Target="RecentSubHeaderGrid.Padding" Value="{StaticResource ContentPageMinimalPadding}" />
                         <Setter Target="RecentFilesGridView.Padding" Value="{StaticResource MediaContentPageMinimalPadding}" />
                         <Setter Target="WelcomeViewer.Padding" Value="{StaticResource ContentPageMinimalPadding}" />
-                        <Setter Target="WelcomePanelIcon.Margin" Value="0,0,-16,0" />
-                        <Setter Target="WelcomePanelIcon.FontSize" Value="{StaticResource NoContentPanelMinimalIconFontSize}" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
@@ -303,10 +545,9 @@
                         <ui:IsNullOrEmptyStateTrigger Value="{x:Bind ViewModel.Recent, Mode=OneWay}" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="HeaderOpenButton.Visibility" Value="Collapsed" />
                         <Setter Target="RecentSubHeaderGrid.Visibility" Value="Collapsed" />
+                        <Setter Target="RecentFilesGridView.Visibility" Value="Collapsed" />
                         <Setter Target="WelcomeViewer.Visibility" Value="Visible" />
-                        <Setter Target="WelcomePanel.IsOpen" Value="True" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
@@ -319,7 +560,7 @@
                         <StateTrigger IsActive="{x:Bind helpers:GlobalizationHelper.IsRightToLeftLanguage}" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="OpenMenuFlyoutFolderItemIcon.Glyph" Value="{StaticResource FolderListMirroredGlyph}" />
+                        <Setter Target="QuickLaunchFolderIcon.Glyph" Value="{StaticResource FolderListMirroredGlyph}" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
