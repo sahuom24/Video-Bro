@@ -59,7 +59,7 @@
         <sbuc:TitleBar
             x:Name="AppTitleBar"
             Title="{x:Bind strings:ManifestResources.AppShortName}"
-            Margin="{StaticResource AppTitleBarExpandedMargin}"
+            Margin="{StaticResource AppTitleBarMinimalMargin}"
             ctAnimations:Implicit.HideAnimations="{StaticResource FadeOutImplicitAnimation}"
             ctAnimations:Implicit.ShowAnimations="{StaticResource FadeInImplicitAnimation}"
             Canvas.ZIndex="1"
@@ -78,12 +78,12 @@
             BackButtonAccessKey="{x:Bind strings:KeyboardResources.NavigationBackButtonKey}"
             BackRequested="NavView_BackRequested"
             CloseButtonAccessKey="{x:Bind strings:KeyboardResources.NavigationCloseButtonKey}"
-            CompactModeThresholdWidth="701"
+            CompactModeThresholdWidth="99999"
             ContentTranslationDirection="Top"
             DisplayModeChanged="NavView_OnDisplayModeChanged"
             DragOver="NavView_DragOver"
             Drop="NavView_Drop"
-            ExpandedModeThresholdWidth="1058"
+            ExpandedModeThresholdWidth="99999"
             IsPaneOpen="{x:Bind ViewModel.IsPaneOpen, Mode=TwoWay}"
             IsSettingsVisible="False"
             IsTitleBarAutoPaddingEnabled="False"
@@ -230,13 +230,127 @@
             </sbuc:NavigationViewEx.Overlay>
 
             <Grid x:Name="ContentGrid" Padding="0,48,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border
+                    x:Name="TopCinemaNavBar"
+                    Grid.Row="0"
+                    Padding="56,6,56,12"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="0,0,0,1">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <ScrollViewer
+                            Grid.Column="0"
+                            HorizontalScrollBarVisibility="Hidden"
+                            HorizontalScrollMode="Auto"
+                            VerticalScrollBarVisibility="Disabled"
+                            VerticalScrollMode="Disabled">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ToggleButton
+                                    x:Name="TopNavHomeButton"
+                                    Padding="14,6"
+                                    BorderThickness="0"
+                                    Click="TopNavButton_OnClick"
+                                    CornerRadius="16"
+                                    IsChecked="True"
+                                    Tag="home">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon FontSize="14" Glyph="&#xE80F;" />
+                                        <TextBlock Text="{x:Bind strings:Resources.Home}" />
+                                    </StackPanel>
+                                </ToggleButton>
+                                <ToggleButton
+                                    x:Name="TopNavVideosButton"
+                                    Padding="14,6"
+                                    BorderThickness="0"
+                                    Click="TopNavButton_OnClick"
+                                    CornerRadius="16"
+                                    Tag="videos">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon
+                                            FontFamily="{StaticResource ScreenboxSymbolThemeFontFamily}"
+                                            FontSize="14"
+                                            Glyph="{StaticResource MoviesGlyph}" />
+                                        <TextBlock Text="{x:Bind strings:Resources.VideoLibrary}" />
+                                    </StackPanel>
+                                </ToggleButton>
+                                <ToggleButton
+                                    x:Name="TopNavNetworkButton"
+                                    Padding="14,6"
+                                    BorderThickness="0"
+                                    Click="TopNavButton_OnClick"
+                                    CornerRadius="16"
+                                    Tag="network">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon FontSize="14" Glyph="&#xE8CE;" />
+                                        <TextBlock Text="{x:Bind strings:Resources.Network}" />
+                                    </StackPanel>
+                                </ToggleButton>
+                                <ToggleButton
+                                    x:Name="TopNavPlaylistsButton"
+                                    Padding="14,6"
+                                    BorderThickness="0"
+                                    Click="TopNavButton_OnClick"
+                                    CornerRadius="16"
+                                    Tag="playlists">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon
+                                            FontFamily="{StaticResource ScreenboxSymbolThemeFontFamily}"
+                                            FontSize="14"
+                                            Glyph="{StaticResource PlaylistGlyph}" />
+                                        <TextBlock Text="{x:Bind strings:Resources.Playlists}" />
+                                    </StackPanel>
+                                </ToggleButton>
+                                <ToggleButton
+                                    x:Name="TopNavSettingsButton"
+                                    Padding="14,6"
+                                    BorderThickness="0"
+                                    Click="TopNavButton_OnClick"
+                                    CornerRadius="16"
+                                    Tag="settings">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon FontSize="14" Glyph="&#xE713;" />
+                                        <TextBlock Text="{x:Bind strings:Resources.Settings}" />
+                                    </StackPanel>
+                                </ToggleButton>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <Button
+                            x:Name="TopSearchButton"
+                            Grid.Column="1"
+                            Padding="14,6"
+                            Click="TopSearchButton_OnClick"
+                            CornerRadius="16"
+                            ToolTipService.ToolTip="{x:Bind strings:Resources.TopSearchShortcutTooltip}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon FontSize="13" Glyph="&#xE721;" />
+                                <TextBlock
+                                    x:Name="TopSearchLabel"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Text="{x:Bind strings:Resources.SearchBoxPlaceholderText}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+
                 <Frame
                     x:Name="ContentFrame"
+                    Grid.Row="1"
                     Navigated="ContentFrame_Navigated"
                     NavigationFailed="ContentFrame_NavigationFailed" />
 
                 <controls:NotificationView
                     x:Name="NotificationView"
+                    Grid.Row="1"
                     MaxWidth="400"
                     Margin="10,0,10,16"
                     HorizontalAlignment="Right"
@@ -448,6 +562,19 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="NavItemPlayQueueIcon.Glyph" Value="{StaticResource PlaylistMusicMirroredGlyph}" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+
+            <VisualStateGroup x:Name="TopNavResponsiveStates">
+                <VisualState x:Name="TopNavWide" />
+                <VisualState x:Name="TopNavNarrow">
+                    <VisualState.StateTriggers>
+                        <ui:IsEqualStateTrigger Value="{x:Bind ViewModel.NavigationViewDisplayMode, Mode=OneWay}" To="{StaticResource MinimalNavigationViewDisplayMode}" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="TopCinemaNavBar.Padding" Value="16,4,16,8" />
+                        <Setter Target="TopSearchLabel.Visibility" Value="Collapsed" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>

@@ -57,4 +57,5 @@ public interface IMediaPlayer
     bool NextChapter();
     bool PreviousChapter();
     bool TryTakeSnapshot(string destinationFolderPath, uint width = 0, uint height = 0);
+    void SetVideoAdjustments(bool enabled, float brightness, float contrast, float saturation, float gamma);
 }

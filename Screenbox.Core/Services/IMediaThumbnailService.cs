@@ -1,6 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Screenbox.Core.MediaSources;
+using Screenbox.Core.Playback;
 using Windows.Storage.Streams;
 
 namespace Screenbox.Core.Services;
@@ -24,4 +25,13 @@ public interface IMediaThumbnailService
         IMediaSource source,
         uint requestedSize = 1280,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Captures and caches a real video frame from an active <see cref="IMediaPlayer"/> instance when OS codecs return no thumbnail.
+    /// </summary>
+    Task<IRandomAccessStream?> CaptureFromActivePlayerAsync(
+        IMediaSource source,
+        IMediaPlayer player,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult<IRandomAccessStream?>(null);
 }

@@ -1,8 +1,16 @@
-# Screenbox - Privacy Policy
+# Video Bro - Privacy Policy
 
-## Telemetry
-Screenbox only collects exception and diagnostic details such as log messages, exception messages, and stack traces. When a crash or error occurs, an anonymized incident report is sent to [Sentry](https://sentry.io/) through the `Microsoft.Extensions.Logging` pipeline. This report does not contain any personally identifiable information. However, it does include your machine model name, Windows version, and Windows language. Screenbox does not collect usage behaviors and does not track your in-app activities.
+Video Bro is 100% free, open-source software (GPLv3), built on Screenbox. It contains no advertisements, no subscriptions, and no user tracking or behavioral profiling.
 
-Telemetry is used to assess Screenbox's adaptation and identify programming issues, guiding the development process. This data is not used for marketing or sales. This data is not sent to any third party.
+## Local Data Stored on Your Device
+All media playback history, resume timestamps, playlists, subtitle timing preferences, and cached subtitle files remain strictly local on your device inside the app's private storage (`LocalFolder`, `LocalCacheFolder`, and the local SQLite database).
 
-Source code of the telemetry service is public and can be viewed from the project's repository.
+## Online Subtitle Search
+Online subtitle search is strictly optional and only contacts external subtitle providers when you explicitly trigger a subtitle search inside the player. When you search for subtitles:
+- The app computes an anonymous 64-bit OpenSubtitles media hash locally from file size and first/last 64 KB chunks (for supported local files) or uses the parsed video title/episode query and your chosen subtitle language.
+- If you configure optional third-party API keys or credentials (OpenSubtitles / SubDL) in **Settings**, those credentials are stored locally on your device and sent only to the corresponding provider API.
+
+## Crash Diagnostics
+To identify bugs and crashes, exception diagnostics (stack traces, exception messages, Windows version, and device architecture/model) may be reported through the crash logging pipeline described in Screenbox's open-source codebase. No personal media library listings or watched filenames are collected for marketing or sold to third parties.
+
+Source code is publicly auditable at: https://github.com/sahuom24/Video-Bro

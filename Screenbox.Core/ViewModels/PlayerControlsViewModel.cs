@@ -50,6 +50,10 @@ public sealed partial class PlayerControlsViewModel : ObservableRecipient,
     [ObservableProperty] public partial bool IsMinimal { get; set; }
     [ObservableProperty] public partial bool PlayerShowChapters { get; set; }
     [ObservableProperty] public partial bool IsDisplayingRemainingTime { get; set; }
+    [ObservableProperty] public partial double VideoBrightness { get; set; }
+    [ObservableProperty] public partial double VideoContrast { get; set; }
+    [ObservableProperty] public partial double VideoSaturation { get; set; }
+    [ObservableProperty] public partial double VideoGamma { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShouldBeAdaptive))]
@@ -61,6 +65,7 @@ public sealed partial class PlayerControlsViewModel : ObservableRecipient,
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PlayPauseCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SkipIntroCommand))]
     public partial bool HasActiveItem { get; set; }
 
     private IMediaPlayer? MediaPlayer => _playerContext.MediaPlayer;
@@ -92,6 +97,10 @@ public sealed partial class PlayerControlsViewModel : ObservableRecipient,
         IsMinimal = true;
         IsDisplayingRemainingTime = playerSettings.ShowRemainingTime;
         PlayerShowChapters = playerSettings.ShowChapters;
+        VideoBrightness = 1.0;
+        VideoContrast = 1.0;
+        VideoSaturation = 1.0;
+        VideoGamma = 1.0;
         PlayQueue = playQueue;
         PlayQueue.PropertyChanged += PlayQueueOnPropertyChanged;
 
@@ -282,7 +291,34 @@ public sealed partial class PlayerControlsViewModel : ObservableRecipient,
 
     private void OnNaturalVideoSizeChanged(IMediaPlayer sender, object? args)
     {
-        _dispatcherQueue.TryEnqueue(() => HasVideo = MediaPlayer?.NaturalVideoHeight > 0);
+        _dispatcherQueue.TryEnqueue(() =>
+        {
+            HasVideo = MediaPlayer?.NaturalVideoHeight > 0;
+            if (HasVideo)
+            {
+                ApplyVideoAdjustments();
+            }
+        });
+    }
+
+    partial void OnVideoBrightnessChanged(double value) => ApplyVideoAdjustments();
+    partial void OnVideoContrastChanged(double value) => ApplyVideoAdjustments();
+    partial void OnVideoSaturationChanged(double value) => ApplyVideoAdjustments();
+    partial void OnVideoGammaChanged(double value) => ApplyVideoAdjustments();
+
+    private void ApplyVideoAdjustments()
+    {
+        bool enabled = Math.Abs(VideoBrightness - 1.0) > 0.01
+            || Math.Abs(VideoContrast - 1.0) > 0.01
+            || Math.Abs(VideoSaturation - 1.0) > 0.01
+            || Math.Abs(VideoGamma - 1.0) > 0.01;
+
+        MediaPlayer?.SetVideoAdjustments(
+            enabled,
+            (float)VideoBrightness,
+            (float)VideoContrast,
+            (float)VideoSaturation,
+            (float)VideoGamma);
     }
 
     private void OnPlaybackStateChanged(IMediaPlayer sender, object? args)
@@ -369,6 +405,22 @@ public sealed partial class PlayerControlsViewModel : ObservableRecipient,
 
         if (seconds == 0) return;
         Messenger.SendSeekWithStatus(TimeSpan.FromSeconds(seconds));
+    }
+
+    [RelayCommand(CanExecute = nameof(HasActiveItem))]
+    private void SkipIntro()
+    {
+        SeekRelative(85);
+    }
+
+    [RelayCommand]
+    private void ResetVideoAdjustments()
+    {
+        VideoBrightness = 1.0;
+        VideoContrast = 1.0;
+        VideoSaturation = 1.0;
+        VideoGamma = 1.0;
+        ApplyVideoAdjustments();
     }
 
     [RelayCommand]

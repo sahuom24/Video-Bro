@@ -258,11 +258,12 @@
                         GroupName="AspectRatioGroup"
                         Text="{x:Bind strings:Resources.Custom}" />
                 </MenuFlyoutSubItem>
-                <!--<MenuFlyoutSubItem
-                    Icon="{ui:FontIcon Glyph=&#xE714;}"
+                <MenuFlyoutItem
+                    x:Name="VideoSettingsMenuItem"
+                    Click="VideoSettingsMenuItem_OnClick"
+                    Icon="{ui:FontIcon Glyph=&#xE790;}"
                     IsEnabled="{x:Bind ViewModel.HasVideo, Mode=OneWay}"
-                    Text="{x:Bind strings:Resources.VideoSettings}">
-                </MenuFlyoutSubItem>-->
+                    Text="{x:Bind strings:Resources.VideoSettings}" />
 
                 <MenuFlyoutItem
                     AccessKey="{x:Bind strings:KeyboardResources.MenuItemAdvancedKey}"
@@ -445,17 +446,43 @@
                 </Button.KeyboardAccelerators>
             </Button>
 
-            <!--  Time  -->
-            <controls:TimeDisplay
-                x:Name="TimeDisplay"
+            <!--  Time + mpvEx Skip Intro (+85s)  -->
+            <StackPanel
                 Grid.Column="3"
-                MinWidth="0"
                 Margin="8,0,0,2"
                 VerticalAlignment="Center"
-                FontSize="{StaticResource BodyTextBlockFontSize}"
-                IsRemainingTimeVisible="{x:Bind ViewModel.IsDisplayingRemainingTime, Mode=TwoWay}"
-                Length="{x:Bind SeekBar.ViewModel.Length, Mode=OneWay}"
-                Time="{x:Bind SeekBar.ViewModel.Time, Mode=OneWay}" />
+                Orientation="Horizontal"
+                Spacing="8">
+                <controls:TimeDisplay
+                    x:Name="TimeDisplay"
+                    MinWidth="0"
+                    VerticalAlignment="Center"
+                    FontSize="{StaticResource BodyTextBlockFontSize}"
+                    IsRemainingTimeVisible="{x:Bind ViewModel.IsDisplayingRemainingTime, Mode=TwoWay}"
+                    Length="{x:Bind SeekBar.ViewModel.Length, Mode=OneWay}"
+                    Time="{x:Bind SeekBar.ViewModel.Time, Mode=OneWay}" />
+                <Button
+                    x:Name="SkipIntroButton"
+                    Width="Auto"
+                    Height="28"
+                    MinWidth="48"
+                    Padding="10,0"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="{x:Bind strings:Resources.SkipIntro85sToolTip}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    Command="{x:Bind ViewModel.SkipIntroCommand}"
+                    CornerRadius="14"
+                    Style="{StaticResource SubtleButtonStyle}"
+                    ToolTipService.ToolTip="{x:Bind strings:Resources.SkipIntro85sToolTip}"
+                    Visibility="{x:Bind ViewModel.HasVideo, Mode=OneWay}">
+                    <TextBlock
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Text="{x:Bind strings:Resources.SkipIntro85s}"
+                        Typography.NumeralAlignment="Tabular" />
+                </Button>
+            </StackPanel>
 
             <!--  Chapter  -->
             <TextBlock
@@ -731,7 +758,7 @@
                         <Setter Target="CompactForwardButton.Visibility" Value="Visible" />
                         <Setter Target="PreviousButton.Visibility" Value="Collapsed" />
                         <Setter Target="NextButton.Visibility" Value="Collapsed" />
-                        <Setter Target="TimeDisplay.Margin" Value="4,0,0,0" />
+                        <Setter Target="SkipIntroButton.Visibility" Value="Collapsed" />
                         <Setter Target="TimeDisplay.FontSize" Value="{StaticResource CaptionTextBlockFontSize}" />
                         <Setter Target="ChapterButton.Style" Value="{StaticResource SmallPlayerButtonStyle}" />
                         <Setter Target="ChapterButton.FontSize" Value="{StaticResource CaptionTextBlockFontSize}" />

@@ -50,6 +50,11 @@ public partial class TestMediaPlayer : IMediaPlayer
     public Rect NormalizedSourceRect { get; set; }
     public double Volume { get; set; } = 1.0;
     public IPlaybackItem? PlaybackItem { get; set; }
+    public bool LastVideoAdjustEnabled { get; private set; }
+    public float LastVideoBrightness { get; private set; } = 1.0f;
+    public float LastVideoContrast { get; private set; } = 1.0f;
+    public float LastVideoSaturation { get; private set; } = 1.0f;
+    public float LastVideoGamma { get; private set; } = 1.0f;
 
     public void Close() { }
     public virtual void Play() => PlaybackState = MediaPlaybackState.Playing;
@@ -60,4 +65,13 @@ public partial class TestMediaPlayer : IMediaPlayer
     public bool NextChapter() => false;
     public bool PreviousChapter() => false;
     public bool TryTakeSnapshot(string destinationFolderPath, uint width = 0, uint height = 0) => false;
+
+    public void SetVideoAdjustments(bool enabled, float brightness, float contrast, float saturation, float gamma)
+    {
+        LastVideoAdjustEnabled = enabled;
+        LastVideoBrightness = brightness;
+        LastVideoContrast = contrast;
+        LastVideoSaturation = saturation;
+        LastVideoGamma = gamma;
+    }
 }

@@ -569,6 +569,17 @@ public sealed class VlcMediaPlayer : IMediaPlayer
         return VlcPlayer.TakeSnapshot(0, destinationFolderPath, width, height);
     }
 
+    public void SetVideoAdjustments(bool enabled, float brightness, float contrast, float saturation, float gamma)
+    {
+        VlcPlayer.SetAdjustInt(VideoAdjustOption.Enable, enabled ? 1 : 0);
+        if (!enabled) return;
+
+        VlcPlayer.SetAdjustFloat(VideoAdjustOption.Brightness, brightness);
+        VlcPlayer.SetAdjustFloat(VideoAdjustOption.Contrast, contrast);
+        VlcPlayer.SetAdjustFloat(VideoAdjustOption.Saturation, saturation);
+        VlcPlayer.SetAdjustFloat(VideoAdjustOption.Gamma, gamma);
+    }
+
     private void Replay()
     {
         VlcPlayer.Stop();

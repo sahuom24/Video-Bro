@@ -86,6 +86,7 @@ sealed partial class App : Application
         }
         catch (Exception ex)
         {
+            TryWriteLastCrash(ex, "CoreApplication.UnhandledErrorDetected");
             // Tell Sentry this was an unhandled exception
             ex.Data[Mechanism.HandledKey] = false;
             ex.Data[Mechanism.MechanismKey] = "CoreApplication.UnhandledErrorDetected";
@@ -124,6 +125,7 @@ sealed partial class App : Application
         var exception = e.Exception;
         if (exception != null)
         {
+            TryWriteLastCrash(exception, "Application.UnhandledException");
             // Tell Sentry this was an unhandled exception
             exception.Data[Mechanism.HandledKey] = false;
             exception.Data[Mechanism.MechanismKey] = "Application.UnhandledException";
@@ -143,6 +145,19 @@ sealed partial class App : Application
 
             // Flush the event immediately
             SentrySdk.FlushAsync(TimeSpan.FromSeconds(2)).GetAwaiter().GetResult();
+        }
+    }
+
+    private static void TryWriteLastCrash(Exception ex, string source)
+    {
+        try
+        {
+            string path = System.IO.Path.Combine(Windows.Storage.ApplicationData.Current.LocalFolder.Path, "last_crash.txt");
+            System.IO.File.WriteAllText(path, $"[{DateTimeOffset.Now:O}] {source}\n{ex}\n");
+        }
+        catch
+        {
+            // Ignore secondary failures while logging fatal crashes.
         }
     }
 

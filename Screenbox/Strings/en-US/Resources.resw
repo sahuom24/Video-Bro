@@ -1382,5 +1382,32 @@
   <data name="HomeShortcutsHint" xml:space="preserve">
     <value>Shortcuts: Space / K Play  ·  F Fullscreen  ·  Ctrl+M Pop-up PiP  ·  G / H Subtitle sync</value>
   </data>
+  <data name="SkipIntro85s" xml:space="preserve">
+    <value>+85s</value>
+  </data>
+  <data name="SkipIntro85sToolTip" xml:space="preserve">
+    <value>Skip intro (+85s)</value>
+  </data>
+  <data name="VideoAdjustmentsTitle" xml:space="preserve">
+    <value>Video color adjustments</value>
+  </data>
+  <data name="VideoBrightnessLabel" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="VideoContrastLabel" xml:space="preserve">
+    <value>Contrast</value>
+  </data>
+  <data name="VideoSaturationLabel" xml:space="preserve">
+    <value>Saturation</value>
+  </data>
+  <data name="VideoGammaLabel" xml:space="preserve">
+    <value>Gamma</value>
+  </data>
+  <data name="ResetVideoAdjustments" xml:space="preserve">
+    <value>Reset defaults</value>
+  </data>
+  <data name="TopSearchShortcutTooltip" xml:space="preserve">
+    <value>Search library (Ctrl+F)</value>
+  </data>
 </root>
 

@@ -7,6 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:interactivity="using:Microsoft.Xaml.Interactivity"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     d:DesignHeight="300"
     d:DesignWidth="400"
     mc:Ignorable="d">
@@ -43,6 +44,35 @@
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     IconSource="{x:Bind PlaceholderIconSource, Mode=OneWay}" />
             </Border>
+            <Border
+                Margin="8"
+                Padding="7,3"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Background="#CC0B0F17"
+                BorderBrush="#33FFFFFF"
+                BorderThickness="1"
+                CornerRadius="6"
+                Visibility="{x:Bind BadgeText, Converter={StaticResource StringVisibilityConverter}, Mode=OneWay}">
+                <TextBlock
+                    FontSize="11"
+                    FontWeight="SemiBold"
+                    Foreground="#F8FAFC"
+                    Text="{x:Bind BadgeText, Mode=OneWay}" />
+            </Border>
+            <Border
+                Height="4"
+                VerticalAlignment="Bottom"
+                Background="#66000000"
+                Visibility="{x:Bind HasProgress, Mode=OneWay}">
+                <muxc:ProgressBar
+                    MinHeight="4"
+                    VerticalAlignment="Stretch"
+                    Background="Transparent"
+                    Maximum="100"
+                    Minimum="0"
+                    Value="{x:Bind ProgressValue, Mode=OneWay}" />
+            </Border>
         </Grid>
 
         <Border
@@ -50,7 +80,7 @@
             Grid.Row="0"
             Width="40"
             Height="40"
-            Margin="8"
+            Margin="8,8,8,12"
             HorizontalAlignment="Right"
             VerticalAlignment="Bottom"
             Background="{ThemeResource AcrylicInAppFillColorDefaultBrush}"
@@ -66,7 +96,7 @@
             Grid.Row="0"
             Width="40"
             Height="40"
-            Margin="8"
+            Margin="8,8,8,12"
             Padding="0"
             HorizontalAlignment="Right"
             VerticalAlignment="Bottom"

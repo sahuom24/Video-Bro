@@ -43,6 +43,7 @@ public sealed partial class PlayerControls : UserControl
     internal PlaybackSessionViewModel PlaybackSession { get; }
 
     private Flyout? _castFlyout;
+    private Flyout? _videoAdjustFlyout;
 
     public PlayerControls()
     {
@@ -81,6 +82,99 @@ public sealed partial class PlayerControls : UserControl
         Flyout customAspectFlyout = (Flyout)Resources["CustomAspectRatioFlyout"];
         AspectRatioTextBox.Header = Strings.Resources.CustomAspectRatio;
         customAspectFlyout.ShowAt(MoreButton);
+    }
+
+    private void VideoSettingsMenuItem_OnClick(object sender, RoutedEventArgs e)
+    {
+        _videoAdjustFlyout ??= CreateVideoAdjustFlyout();
+        _videoAdjustFlyout.ShowAt(MoreButton, new FlyoutShowOptions
+        {
+            Placement = GlobalizationHelper.MirrorWhenRightToLeft(FlyoutPlacementMode.TopEdgeAlignedRight)
+        });
+    }
+
+    [DynamicWindowsRuntimeCast(typeof(Style))]
+    private Flyout CreateVideoAdjustFlyout()
+    {
+        Slider brightnessSlider = CreateAdjustSlider(Strings.Resources.VideoBrightnessLabel, 0.5, 1.8, ViewModel.VideoBrightness, v => ViewModel.VideoBrightness = v);
+        Slider contrastSlider = CreateAdjustSlider(Strings.Resources.VideoContrastLabel, 0.5, 1.8, ViewModel.VideoContrast, v => ViewModel.VideoContrast = v);
+        Slider saturationSlider = CreateAdjustSlider(Strings.Resources.VideoSaturationLabel, 0.0, 2.0, ViewModel.VideoSaturation, v => ViewModel.VideoSaturation = v);
+        Slider gammaSlider = CreateAdjustSlider(Strings.Resources.VideoGammaLabel, 0.5, 2.0, ViewModel.VideoGamma, v => ViewModel.VideoGamma = v);
+
+        var resetButton = new Button
+        {
+            Content = Strings.Resources.ResetVideoAdjustments,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        if (Application.Current.Resources.TryGetValue("SubtleButtonStyle", out object subtleStyleObj) &&
+            subtleStyleObj is Style subtleStyle)
+        {
+            resetButton.Style = subtleStyle;
+        }
+
+        resetButton.Click += (_, _) =>
+        {
+            ViewModel.ResetVideoAdjustmentsCommand.Execute(null);
+            brightnessSlider.Value = ViewModel.VideoBrightness;
+            contrastSlider.Value = ViewModel.VideoContrast;
+            saturationSlider.Value = ViewModel.VideoSaturation;
+            gammaSlider.Value = ViewModel.VideoGamma;
+        };
+
+        var headerGrid = new Grid { ColumnSpacing = 12 };
+        headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var titleBlock = new TextBlock
+        {
+            Text = Strings.Resources.VideoAdjustmentsTitle,
+            VerticalAlignment = VerticalAlignment.Center,
+            TextWrapping = TextWrapping.Wrap
+        };
+        if (Application.Current.Resources.TryGetValue("BodyStrongTextBlockStyle", out object titleStyleObj) &&
+            titleStyleObj is Style titleStyle)
+        {
+            titleBlock.Style = titleStyle;
+        }
+
+        Grid.SetColumn(titleBlock, 0);
+        Grid.SetColumn(resetButton, 1);
+        headerGrid.Children.Add(titleBlock);
+        headerGrid.Children.Add(resetButton);
+
+        var panel = new StackPanel { Width = 300, Spacing = 10 };
+        panel.Children.Add(headerGrid);
+        panel.Children.Add(brightnessSlider);
+        panel.Children.Add(contrastSlider);
+        panel.Children.Add(saturationSlider);
+        panel.Children.Add(gammaSlider);
+
+        return new Flyout
+        {
+            ShouldConstrainToRootBounds = true,
+            Content = panel
+        };
+    }
+
+    private static Slider CreateAdjustSlider(string label, double min, double max, double initial, Action<double> onChanged)
+    {
+        var slider = new Slider
+        {
+            Header = $"{label}: {initial:0.00}",
+            Minimum = min,
+            Maximum = max,
+            SmallChange = 0.05,
+            StepFrequency = 0.05,
+            SnapsTo = SliderSnapsTo.StepValues,
+            Value = initial
+        };
+        slider.ValueChanged += (_, args) =>
+        {
+            slider.Header = $"{label}: {args.NewValue:0.00}";
+            onChanged(args.NewValue);
+        };
+        return slider;
     }
 
     private bool IsCastButtonEnabled(bool hasActiveItem)

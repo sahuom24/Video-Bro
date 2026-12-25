@@ -1,19 +1,19 @@
 <!-- Markdown version of store listing for localization. -->
 <!-- Feel free to adapt or modify key points if necessary. -->
-## Screenbox Media Player
+## Video Bro
 
-**Screenbox is a modern media player for all your devices, with support for a wide range of file formats.**
+**A fast, clean, cinema-first Windows video player — 100% free, zero ads, plays every format, 1-click PiP pop-up, and built-in subtitle downloader.**
 
 ### Description
 
-Screenbox is a modern media player that strives to bring a fresh new take on the classic application. It offers a sleek and intuitive user interface that can adapt to your system's capabilities. Designed for a seamless experience across a wide range of Windows devices and Xbox consoles, Screenbox is fast, lightweight, and powerful.
+Video Bro brings an uncluttered cinema experience to Windows on both ARM64 and x64 PCs. Built on Screenbox and powered by LibVLC, Video Bro plays MKV, MP4, AVI, WebM, HEVC, AV1, and HTTP/HLS network streams out of the box with hardware-friendly speed and crisp controls.
 
-Screenbox supports a wide range of file formats and codecs. Play almost any media type without additional add-ons. Powered by LibVLC, Screenbox combines all the best of VLC media player and modern Windows app capabilities. Advanced playback options are available using VLC command-line arguments.
+Search and download synced subtitles directly inside the player while watching — matching by exact OpenSubtitles 64-bit file hash or title/episode query, with one-click timing adjustments (`-0.5s` / `+0.5s`), subtitle styling, live video color sliders, and an instant `+85s` Skip Intro button.
 
 ### Features
 
-- A modern user experience with gesture support, optimized for all types of Windows devices.
-- Support many audio and video formats.
-- Browse and manage your music and video library on your machine or over the network.
-- Cast your media to a wide range of devices with Chromecast.
-- Work and enjoy your media at the same time using picture-in-picture mode.
+- **1-Click Picture-in-Picture (PiP)**: Float any video in an always-on-top mini window (`Ctrl+M`) with live subtitles and clean hover controls.
+- **Built-in Subtitle Downloader**: Search and apply `.srt` / `.vtt` / `.ass` subtitles directly inside the player without opening a browser.
+- **Real-Time Subtitle Sync & Styling**: Nudge timing (`G` / `H` or `-0.5s` / `+0.5s`), pick font size and high-contrast styles.
+- **Cinema Library & Resume Progress**: Automatic clean titles (`S05 E01`, year & codec badges), MKV frame thumbnails, and visual resume bars.
+- **mpvEx-Inspired Playback Controls**: `+85s` skip intro pill, hold-to-2x speed, audio boost up to 200%, and live brightness/contrast/saturation/gamma sliders.

@@ -59,6 +59,9 @@ public sealed partial class MediaViewModel : ObservableRecipient, IMediaPlayback
     private readonly List<string> _options;
 
     [ObservableProperty] public partial string Name { get; set; } = string.Empty;
+    [ObservableProperty] public partial string DisplayTitle { get; set; } = string.Empty;
+    [ObservableProperty] public partial string EpisodeOrYearBadge { get; set; } = string.Empty;
+    [ObservableProperty] public partial string CardSubtitle { get; set; } = string.Empty;
     [ObservableProperty] public partial bool IsMediaActive { get; set; }
     [ObservableProperty] public partial bool IsAvailable { get; set; } = true;
     [ObservableProperty] public partial AlbumViewModel? Album { get; set; }
@@ -84,17 +87,24 @@ public sealed partial class MediaViewModel : ObservableRecipient, IMediaPlayback
     {
         Source = source;
         DateAdded = DateTimeOffset.Now;
-        Name = source.Name;
         MediaInfo = mediaInfo ?? new MediaInfo(source.MediaType);
+        Name = source.Name;
         Artists = Array.Empty<ArtistViewModel>();
         _options = new List<string>();
         Options = new ReadOnlyCollection<string>(_options);
         AltCaption = source.Name;
+        RefreshCardMetadata();
+    }
+
+    partial void OnNameChanged(string value)
+    {
+        RefreshCardMetadata();
     }
 
     partial void OnMediaInfoChanged(MediaInfo value)
     {
         UpdateCaptions();
+        RefreshCardMetadata();
     }
 
     public override string ToString()
@@ -218,6 +228,65 @@ public sealed partial class MediaViewModel : ObservableRecipient, IMediaPlayback
                 DecodePixelHeight = 300
             };
         }
+    }
+
+    /// <summary>
+    /// Captures and applies a frame thumbnail from an active <see cref="IMediaPlayer"/> when no OS thumbnail exists.
+    /// </summary>
+    public async Task CaptureActiveThumbnailAsync(
+        IMediaThumbnailService thumbnailService,
+        IMediaPlayer player,
+        CancellationToken cancellationToken = default)
+    {
+        if (Thumbnail is not null || MediaType == MediaPlaybackType.Music)
+        {
+            return;
+        }
+
+        if (await thumbnailService.CaptureFromActivePlayerAsync(Source, player, cancellationToken) is { } stream)
+        {
+            using (stream)
+            {
+                BitmapImage image = new()
+                {
+                    DecodePixelType = DecodePixelType.Logical,
+                    DecodePixelHeight = 360
+                };
+
+                try
+                {
+                    await image.SetSourceAsync(stream);
+                    Thumbnail = image;
+                }
+                catch
+                {
+                    // Ignore transient WinRT image decoding failure.
+                }
+            }
+        }
+    }
+
+    private void RefreshCardMetadata()
+    {
+        if (MediaInfo is null)
+        {
+            return;
+        }
+
+        string? musicArtistCaption = MediaType == MediaPlaybackType.Music && !string.IsNullOrEmpty(MediaInfo.MusicProperties.Artist)
+            ? MediaInfo.MusicProperties.Artist
+            : null;
+        MediaCardDisplayMetadata card = MediaCardMetadataHelper.BuildCardMetadata(
+            Name,
+            Source.Name,
+            MediaType,
+            Duration,
+            resumePosition: TimeSpan.Zero,
+            musicArtistCaption: musicArtistCaption);
+
+        DisplayTitle = string.IsNullOrWhiteSpace(card.DisplayTitle) ? Name : card.DisplayTitle;
+        EpisodeOrYearBadge = card.EpisodeOrYearBadge;
+        CardSubtitle = string.IsNullOrWhiteSpace(card.CardSubtitle) ? Caption : card.CardSubtitle;
     }
 
     private void UpdateCaptions()

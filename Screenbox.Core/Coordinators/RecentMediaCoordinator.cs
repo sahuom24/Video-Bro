@@ -41,6 +41,7 @@ public sealed partial class RecentMediaCoordinator : ObservableRecipient, IRecen
     private readonly MediaViewModelFactory _mediaFactory;
     private readonly ISourceMetadataService _sourceMetadataService;
     private readonly IQueueService _queueService;
+    private readonly IPlaybackProgressTracker? _playbackProgressTracker;
     private readonly ILogger<RecentMediaCoordinator> _logger;
     private readonly Func<PlaylistViewModel> _playlistFactory;
 
@@ -64,7 +65,8 @@ public sealed partial class RecentMediaCoordinator : ObservableRecipient, IRecen
         IQueueService queueService,
         ILogger<RecentMediaCoordinator> logger,
         IMessenger? messenger = null,
-        Func<PlaylistViewModel>? playlistFactory = null)
+        Func<PlaylistViewModel>? playlistFactory = null,
+        IPlaybackProgressTracker? playbackProgressTracker = null)
         : base(messenger ?? WeakReferenceMessenger.Default)
     {
         _recentContext = recentContext;
@@ -76,6 +78,7 @@ public sealed partial class RecentMediaCoordinator : ObservableRecipient, IRecen
         _mediaFactory = mediaFactory;
         _sourceMetadataService = sourceMetadataService;
         _queueService = queueService;
+        _playbackProgressTracker = playbackProgressTracker;
         _logger = logger;
         _playlistFactory = playlistFactory ?? Ioc.Default.GetRequiredService<PlaylistViewModel>;
 
@@ -220,6 +223,7 @@ public sealed partial class RecentMediaCoordinator : ObservableRecipient, IRecen
                 _isLoaded = true;
             }
 
+            ApplyResumeProgress(newItems);
             PublishSnapshot();
         }
         catch (Exception ex)
@@ -242,16 +246,39 @@ public sealed partial class RecentMediaCoordinator : ObservableRecipient, IRecen
     }
 
     /// <inheritdoc/>
-    public Task LoadDetailsAsync()
+    public async Task LoadDetailsAsync()
     {
-        var tasks = _recentContext.Recent.OfType<RecentMediaItemViewModel>()
+        if (_playbackProgressTracker is { IsLoaded: false })
+        {
+            await _playbackProgressTracker.LoadFromDiskAsync();
+        }
+
+        IReadOnlyList<IRecentItem> snapshot = _recentContext.Recent;
+        ApplyResumeProgress(snapshot);
+
+        var tasks = snapshot.OfType<RecentMediaItemViewModel>()
             .Select(item => item.Media)
             .Where(media => !media.DetailsLoaded)
             .Select(SafeLoadDetailsAsync);
 
         // Thumbnails (including album art loaded from AlbumViewModel.RelatedSongs[0]) are deferred
         // to ThumbnailGridViewBehavior so only visible UI containers decode thumbnails.
-        return Task.WhenAll(tasks);
+        await Task.WhenAll(tasks);
+        ApplyResumeProgress(snapshot);
+    }
+
+    private void ApplyResumeProgress(IEnumerable<IRecentItem> items)
+    {
+        if (_playbackProgressTracker is null)
+        {
+            return;
+        }
+
+        foreach (RecentMediaItemViewModel item in items.OfType<RecentMediaItemViewModel>())
+        {
+            TimeSpan position = _playbackProgressTracker.GetPosition(item.Media.Location);
+            item.UpdateResumeProgress(position);
+        }
     }
 
     /// <inheritdoc/>

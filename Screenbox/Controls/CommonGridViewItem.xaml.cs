@@ -39,6 +39,33 @@ public sealed partial class CommonGridViewItem : UserControl
     public static readonly DependencyProperty IsPlayingProperty = DependencyProperty.Register(
         nameof(IsPlaying), typeof(bool), typeof(CommonGridViewItem), new PropertyMetadata(default(bool)));
 
+    public static readonly DependencyProperty BadgeTextProperty = DependencyProperty.Register(
+        nameof(BadgeText), typeof(string), typeof(CommonGridViewItem), new PropertyMetadata(string.Empty));
+
+    public static readonly DependencyProperty ProgressValueProperty = DependencyProperty.Register(
+        nameof(ProgressValue), typeof(double), typeof(CommonGridViewItem), new PropertyMetadata(0d));
+
+    public static readonly DependencyProperty HasProgressProperty = DependencyProperty.Register(
+        nameof(HasProgress), typeof(bool), typeof(CommonGridViewItem), new PropertyMetadata(false));
+
+    public bool HasProgress
+    {
+        get => (bool)GetValue(HasProgressProperty);
+        set => SetValue(HasProgressProperty, value);
+    }
+
+    public double ProgressValue
+    {
+        get => (double)GetValue(ProgressValueProperty);
+        set => SetValue(ProgressValueProperty, value);
+    }
+
+    public string BadgeText
+    {
+        get => (string)GetValue(BadgeTextProperty);
+        set => SetValue(BadgeTextProperty, value);
+    }
+
     public bool IsPlaying
     {
         get => (bool)GetValue(IsPlayingProperty);
@@ -105,6 +132,6 @@ public sealed partial class CommonGridViewItem : UserControl
     public CommonGridViewItem()
     {
         this.InitializeComponent();
-        CornerRadius = new CornerRadius(4);
+        CornerRadius = new CornerRadius(8);
     }
 }

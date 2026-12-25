@@ -122,6 +122,7 @@ public sealed partial class PlayerPageViewModel : ObservableRecipient,
     private bool _resizeNext;
     private bool _isPlayPauseHoldActive;
     private double _playbackRateBeforeHold;
+    private CancellationTokenSource? _thumbCaptureCts;
 
     public PlayerPageViewModel(IWindowService windowService,
         PlayerSettingsContext playerSettings, GeneralSettingsContext generalSettings,
@@ -303,7 +304,49 @@ public sealed partial class PlayerPageViewModel : ObservableRecipient,
 
             // Process again in case media type changed after loading details
             _dispatcherQueue.TryEnqueue(() => UpdatePropertiesWithCurrentItem(current));
+
+            // If OS shell / WMF could not decode a thumbnail (e.g. H.265/AV1 MKV), capture one live from LibVLC once playing.
+            if (current.Thumbnail is null && !AudioOnly)
+            {
+                ScheduleActiveThumbnailCapture(current);
+            }
         }
+    }
+
+    private void ScheduleActiveThumbnailCapture(MediaViewModel media)
+    {
+        _thumbCaptureCts?.Cancel();
+        _thumbCaptureCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _thumbCaptureCts = cts;
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(1800, cts.Token);
+                if (cts.IsCancellationRequested || MediaPlayer is not { } player)
+                {
+                    return;
+                }
+
+                await _dispatcherQueue.EnqueueAsync(async () =>
+                {
+                    if (!cts.IsCancellationRequested && ReferenceEquals(Media, media) && media.Thumbnail is null)
+                    {
+                        await media.CaptureActiveThumbnailAsync(_thumbnailService, player, cts.Token);
+                    }
+                });
+            }
+            catch (OperationCanceledException)
+            {
+                // Ignored when switching media.
+            }
+            catch
+            {
+                // Best-effort live thumbnail extraction.
+            }
+        }, cts.Token);
     }
 
     public void Receive(OverrideControlsHideDelayMessage message)
@@ -780,9 +823,17 @@ public sealed partial class PlayerPageViewModel : ObservableRecipient,
                 _windowService.TryExitCompactLayoutAsync();
                 break;
             case WindowViewMode.Default:
-                QueueSession playlist = Messenger.Send(new QueueRequestMessage());
-                bool hasItemsInQueue = playlist.Items.Count > 0;
-                PlayerVisibility = hasItemsInQueue ? PlayerVisibilityState.Minimal : PlayerVisibilityState.Hidden;
+                if (!AudioOnly)
+                {
+                    MediaPlayer?.Pause();
+                    PlayerVisibility = PlayerVisibilityState.Hidden;
+                }
+                else
+                {
+                    QueueSession playlist = Messenger.Send(new QueueRequestMessage());
+                    bool hasItemsInQueue = playlist.Items.Count > 0;
+                    PlayerVisibility = hasItemsInQueue ? PlayerVisibilityState.Minimal : PlayerVisibilityState.Hidden;
+                }
                 break;
             default:
                 throw new ArgumentOutOfRangeException();
@@ -850,11 +901,17 @@ public sealed partial class PlayerPageViewModel : ObservableRecipient,
         ShowVisualizer = current != null && AudioOnly && !string.IsNullOrEmpty(_playerSettings.LivelyActivePath);
         if (current != null)
         {
-            // Auto-resize player window
-            bool shouldBeVisible = _playerSettings.AutoResize == PlayerAutoResizeOption.Always && !AudioOnly;
-            if (PlayerVisibility != PlayerVisibilityState.Visible)
+            // Videos open directly in full-window playback; only audio-only music keeps the compact mini-bar.
+            if (!AudioOnly)
             {
-                PlayerVisibility = shouldBeVisible ? PlayerVisibilityState.Visible : PlayerVisibilityState.Minimal;
+                if (PlayerVisibility != PlayerVisibilityState.Visible)
+                {
+                    PlayerVisibility = PlayerVisibilityState.Visible;
+                }
+            }
+            else if (PlayerVisibility != PlayerVisibilityState.Visible)
+            {
+                PlayerVisibility = PlayerVisibilityState.Minimal;
             }
 
             if (AudioOnly)

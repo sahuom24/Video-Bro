@@ -65,8 +65,10 @@
                     <!--  Grid item sizes  -->
                     <x:Double x:Key="CommonGridViewItemWidth">168</x:Double>
                     <x:Double x:Key="CommonGridViewItemThumbnailHeight">160</x:Double>
-                    <x:Double x:Key="WideGridViewItemWidth">232</x:Double>
-                    <x:Double x:Key="WideGridViewItemThumbnailHeight">128</x:Double>
+                    <x:Double x:Key="WideGridViewItemWidth">256</x:Double>
+                    <x:Double x:Key="WideGridViewItemThumbnailHeight">144</x:Double>
+                    <x:Double x:Key="CinemaGridViewItemWidth">272</x:Double>
+                    <x:Double x:Key="CinemaGridViewItemThumbnailHeight">153</x:Double>
 
                     <!--  Content margins  -->
                     <Thickness x:Key="ContentPagePadding">56,0</Thickness>

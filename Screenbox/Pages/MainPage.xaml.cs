@@ -16,6 +16,7 @@ using Windows.System;
 using Windows.UI.Core;
 using Windows.UI.Xaml;
 using Windows.UI.Xaml.Controls;
+using Windows.UI.Xaml.Controls.Primitives;
 using Windows.UI.Xaml.Input;
 using Windows.UI.Xaml.Media.Animation;
 using Windows.UI.Xaml.Navigation;
@@ -121,7 +122,7 @@ public sealed partial class MainPage : Page, IContentFrame
             // DisplayInformation may be unavailable in non-standard views
         }
 
-        ViewModel.NavigationViewDisplayMode = (Windows.UI.Xaml.Controls.NavigationViewDisplayMode)NavView.DisplayMode;
+        ViewModel.NavigationViewDisplayMode = GetPageDisplayMode(bounds.Width);
 
         if (!ViewModel.PlayerVisible)
         {
@@ -131,9 +132,10 @@ public sealed partial class MainPage : Page, IContentFrame
         }
     }
 
-    private static void Window_SizeChanged(object sender, WindowSizeChangedEventArgs e)
+    private void Window_SizeChanged(object sender, WindowSizeChangedEventArgs e)
     {
         LayoutDiagnostics.UpdateWindowSize(e.Size.Width, e.Size.Height);
+        ViewModel.NavigationViewDisplayMode = GetPageDisplayMode(e.Size.Width);
     }
 
     private static void DisplayInformation_DpiChanged(DisplayInformation sender, object args)
@@ -285,7 +287,52 @@ public sealed partial class MainPage : Page, IContentFrame
             }
 
             NavView.SelectedItem = selectedItem;
+            UpdateTopNavSelection(selectedItem?.Tag as string);
         }
+    }
+
+    private static Windows.UI.Xaml.Controls.NavigationViewDisplayMode GetPageDisplayMode(double windowWidth) => windowWidth switch
+    {
+        >= 1058 => Windows.UI.Xaml.Controls.NavigationViewDisplayMode.Expanded,
+        >= 701 => Windows.UI.Xaml.Controls.NavigationViewDisplayMode.Compact,
+        _ => Windows.UI.Xaml.Controls.NavigationViewDisplayMode.Minimal
+    };
+
+    private void UpdateTopNavSelection(string? activeTag)
+    {
+        TopNavHomeButton.IsChecked = activeTag == "home";
+        TopNavVideosButton.IsChecked = activeTag == "videos";
+        TopNavNetworkButton.IsChecked = activeTag == "network";
+        TopNavPlaylistsButton.IsChecked = activeTag == "playlists";
+        TopNavSettingsButton.IsChecked = activeTag == "settings";
+    }
+
+    private void TopNavButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is ToggleButton { Tag: string tag })
+        {
+            if (ContentFrame.CurrentSourcePageType != _pages.GetValueOrDefault(tag))
+            {
+                NavView_Navigate(tag);
+            }
+
+            UpdateTopNavSelection(tag);
+        }
+    }
+
+    private void TopSearchButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        FocusPaneSearchBox(FocusState.Programmatic);
+    }
+
+    private void FocusPaneSearchBox(FocusState focusState)
+    {
+        if (!NavView.IsPaneOpen)
+        {
+            NavView.IsPaneOpen = true;
+        }
+
+        _ = _dispatcherQueue.TryEnqueue(() => NavViewSearchBox.Focus(focusState));
     }
 
     private NavigationViewItem? GetNavigationItemForPageType(Type pageType)
@@ -306,7 +353,8 @@ public sealed partial class MainPage : Page, IContentFrame
     {
         LayoutDiagnostics.UpdateNavDisplayMode(args.DisplayMode.ToString());
         UpdateNavigationViewState(args.DisplayMode, NavView.IsPaneOpen);
-        ViewModel.NavigationViewDisplayMode = (Windows.UI.Xaml.Controls.NavigationViewDisplayMode)args.DisplayMode;
+        double width = Window.Current?.Bounds.Width ?? 1280;
+        ViewModel.NavigationViewDisplayMode = GetPageDisplayMode(width);
     }
 
     private void UpdateNavigationViewState(NavigationViewDisplayMode displayMode, bool paneOpen)
@@ -391,7 +439,7 @@ public sealed partial class MainPage : Page, IContentFrame
     /// </summary>
     private void NavViewSearchBoxKeyboardAcceleratorFocus_OnInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        NavViewSearchBox.Focus(FocusState.Keyboard);
+        FocusPaneSearchBox(FocusState.Keyboard);
         args.Handled = true;
     }
 
@@ -400,7 +448,7 @@ public sealed partial class MainPage : Page, IContentFrame
     /// </summary
     private void NavViewSearchBox_OnAccessKeyInvoked(UIElement sender, AccessKeyInvokedEventArgs args)
     {
-        NavViewSearchBox.Focus(FocusState.Keyboard);
+        FocusPaneSearchBox(FocusState.Keyboard);
         args.Handled = true;
     }
 
